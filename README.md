@@ -1,8 +1,10 @@
 # CityUAV-DTCS
 
-**低空飞行器数字孪生协同调度平台** — City UAV Digital Twin Collaborative Scheduling Platform
+**低空飞行器数字孪生协同调度平台** — Low-Altitude Aircraft Digital Twin Collaborative Scheduling Platform
 
-基于 Spring Boot + Vue 3 的全栈低空飞行器管理平台，提供空域管理、飞行器注册审批、任务调度、实时监控与风险预警、AI 智能辅助等功能。
+基于 Spring Boot + Vue 3 的低空飞行器管理平台，提供空域管理、飞行器注册审批、任务调度、实时监控与风险预警、AI 智能辅助等功能。
+A full-stack low-altitude aircraft management platform built with Spring Boot + Vue 3, providing airspace management, aircraft 
+registration and approval, mission scheduling, real-time monitoring and risk warning, AI-powered assistance, and more.
 
 ## 系统效果展示
 

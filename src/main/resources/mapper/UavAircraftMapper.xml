@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.csu.cityuavdtcs.mapper.UavAircraftMapper">
+    <resultMap id="BaseResultMap" type="com.csu.cityuavdtcs.entity.UavAircraft">
+        <id column="id" property="id"/>
+        <result column="aircraft_no" property="aircraftNo"/>
+        <result column="aircraft_name" property="aircraftName"/>
+        <result column="aircraft_type" property="aircraftType"/>
+        <result column="manufacturer" property="manufacturer"/>
+        <result column="province" property="province"/>
+        <result column="max_load" property="maxLoad"/>
+        <result column="max_altitude" property="maxAltitude"/>
+        <result column="max_speed" property="maxSpeed"/>
+        <result column="max_range" property="maxRange"/>
+        <result column="battery_life" property="batteryLife"/>
+        <result column="image_url" property="imageUrl"/>
+        <result column="owner_id" property="ownerId"/>
+        <result column="pilot_name" property="pilotName"/>
+        <result column="pilot_phone" property="pilotPhone"/>
+        <result column="pilot_id_card" property="pilotIdCard"/>
+        <result column="pilot_id" property="pilotId"/>
+        <result column="status" property="status"/>
+        <result column="approval_status" property="approvalStatus"/>
+        <result column="approver_id" property="approverId"/>
+        <result column="approve_time" property="approveTime"/>
+        <result column="approve_remark" property="approveRemark"/>
+        <result column="no_fly_until" property="noFlyUntil"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="user_type" property="userType"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, aircraft_no, aircraft_name, aircraft_type, manufacturer, province, max_load, max_altitude, max_speed,
+        max_range, battery_life, image_url, owner_id, pilot_name, pilot_phone, pilot_id_card, pilot_id,
+        status, approval_status, approver_id, approve_time, approve_remark, no_fly_until,
+        create_time, update_time
+    </sql>
+
+    <insert id="insert" parameterType="com.csu.cityuavdtcs.entity.UavAircraft" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO uav_aircraft (aircraft_no, aircraft_name, aircraft_type, manufacturer, province, max_load, max_altitude, max_speed, max_range, battery_life, image_url, owner_id, pilot_name, pilot_phone, pilot_id_card, pilot_id, approval_status, status)
+        VALUES (#{aircraftNo}, #{aircraftName}, #{aircraftType}, #{manufacturer}, #{province}, #{maxLoad}, #{maxAltitude}, #{maxSpeed}, #{maxRange}, #{batteryLife}, #{imageUrl}, #{ownerId}, #{pilotName}, #{pilotPhone}, #{pilotIdCard}, #{pilotId}, #{approvalStatus}, #{status})
+    </insert>
+
+    <update id="updateById" parameterType="com.csu.cityuavdtcs.entity.UavAircraft">
+        UPDATE uav_aircraft
+        <set>
+            <if test="aircraftName != null">aircraft_name = #{aircraftName},</if>
+            <if test="aircraftType != null">aircraft_type = #{aircraftType},</if>
+            <if test="manufacturer != null">manufacturer = #{manufacturer},</if>
+            <if test="province != null">province = #{province},</if>
+            <if test="maxLoad != null">max_load = #{maxLoad},</if>
+            <if test="maxAltitude != null">max_altitude = #{maxAltitude},</if>
+            <if test="maxSpeed != null">max_speed = #{maxSpeed},</if>
+            <if test="maxRange != null">max_range = #{maxRange},</if>
+            <if test="batteryLife != null">battery_life = #{batteryLife},</if>
+            <if test="imageUrl != null">image_url = #{imageUrl},</if>
+            <if test="pilotName != null">pilot_name = #{pilotName},</if>
+            <if test="pilotPhone != null">pilot_phone = #{pilotPhone},</if>
+            <if test="pilotIdCard != null">pilot_id_card = #{pilotIdCard},</if>
+            <if test="pilotId != null">pilot_id = #{pilotId},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="approvalStatus != null">approval_status = #{approvalStatus},</if>
+            <if test="approverId != null">approver_id = #{approverId},</if>
+            <if test="approveTime != null">approve_time = #{approveTime},</if>
+            <if test="approveRemark != null">approve_remark = #{approveRemark},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById" parameterType="long">
+        DELETE FROM uav_aircraft WHERE id = #{id}
+    </delete>
+
+    <select id="selectById" parameterType="long" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM uav_aircraft WHERE id = #{id}
+    </select>
+
+    <select id="selectByAircraftNo" parameterType="string" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM uav_aircraft WHERE aircraft_no = #{aircraftNo} LIMIT 1
+    </select>
+
+    <select id="selectByOwnerId" parameterType="long" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM uav_aircraft WHERE owner_id = #{ownerId} ORDER BY create_time DESC
+    </select>
+
+    <select id="selectList" parameterType="com.csu.cityuavdtcs.entity.UavAircraft" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM uav_aircraft
+        <where>
+            <if test="ownerId != null">AND owner_id = #{ownerId}</if>
+            <if test="status != null">AND status = #{status}</if>
+            <if test="aircraftType != null and aircraftType != ''">AND aircraft_type = #{aircraftType}</if>
+            <if test="approvalStatus != null and approvalStatus != ''">AND approval_status = #{approvalStatus}</if>
+            <if test="province != null and province != ''">
+                AND (
+                    province = #{province}
+                    OR REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(province,'特别行政区',''),'自治区',''),'壮族',''),'回族',''),'维吾尔',''),'省',''),'市','')
+                       = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(#{province},'特别行政区',''),'自治区',''),'壮族',''),'回族',''),'维吾尔',''),'省',''),'市','')
+                )
+            </if>
+        </where>
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="countByQuery" resultType="long">
+        SELECT COUNT(1) FROM uav_aircraft
+        <where>
+            <if test="ownerId != null">AND owner_id = #{ownerId}</if>
+            <if test="status != null">AND status = #{status}</if>
+            <if test="aircraftType != null and aircraftType != ''">AND aircraft_type = #{aircraftType}</if>
+            <if test="approvalStatus != null and approvalStatus != ''">AND approval_status = #{approvalStatus}</if>
+            <if test="province != null and province != ''">
+                AND (
+                    province = #{province}
+                    OR REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(province,'特别行政区',''),'自治区',''),'壮族',''),'回族',''),'维吾尔',''),'省',''),'市','')
+                       = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(#{province},'特别行政区',''),'自治区',''),'壮族',''),'回族',''),'维吾尔',''),'省',''),'市','')
+                )
+            </if>
+            <if test="keyword != null and keyword != ''">
+                AND (
+                    aircraft_no LIKE CONCAT('%', #{keyword}, '%')
+                    OR aircraft_name LIKE CONCAT('%', #{keyword}, '%')
+                    OR manufacturer LIKE CONCAT('%', #{keyword}, '%')
+                    OR pilot_name LIKE CONCAT('%', #{keyword}, '%')
+                    OR pilot_phone LIKE CONCAT('%', #{keyword}, '%')
+                )
+            </if>
+        </where>
+    </select>
+
+    <select id="selectPageByQuery" resultMap="BaseResultMap">
+        SELECT uav_aircraft.id, uav_aircraft.aircraft_no, uav_aircraft.aircraft_name, uav_aircraft.aircraft_type,
+               uav_aircraft.manufacturer, uav_aircraft.province, uav_aircraft.max_load, uav_aircraft.max_altitude,
+               uav_aircraft.max_speed, uav_aircraft.max_range, uav_aircraft.battery_life, uav_aircraft.image_url,
+               uav_aircraft.owner_id, uav_aircraft.pilot_name, uav_aircraft.pilot_phone, uav_aircraft.pilot_id_card,
+               uav_aircraft.pilot_id, uav_aircraft.status, uav_aircraft.approval_status, uav_aircraft.approver_id,
+               uav_aircraft.approve_time, uav_aircraft.approve_remark, uav_aircraft.create_time, uav_aircraft.update_time,
+               su.user_type
+        FROM uav_aircraft
+        LEFT JOIN sys_user su ON uav_aircraft.owner_id = su.id
+        <where>
+            <if test="ownerId != null">AND uav_aircraft.owner_id = #{ownerId}</if>
+            <if test="status != null">AND uav_aircraft.status = #{status}</if>
+            <if test="aircraftType != null and aircraftType != ''">AND uav_aircraft.aircraft_type = #{aircraftType}</if>
+            <if test="approvalStatus != null and approvalStatus != ''">AND uav_aircraft.approval_status = #{approvalStatus}</if>
+            <if test="province != null and province != ''">
+                AND (
+                    uav_aircraft.province = #{province}
+                    OR REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(uav_aircraft.province,'特别行政区',''),'自治区',''),'壮族',''),'回族',''),'维吾尔',''),'省',''),'市','')
+                       = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(#{province},'特别行政区',''),'自治区',''),'壮族',''),'回族',''),'维吾尔',''),'省',''),'市','')
+                )
+            </if>
+            <if test="keyword != null and keyword != ''">
+                AND (
+                    uav_aircraft.aircraft_no LIKE CONCAT('%', #{keyword}, '%')
+                    OR uav_aircraft.aircraft_name LIKE CONCAT('%', #{keyword}, '%')
+                    OR uav_aircraft.manufacturer LIKE CONCAT('%', #{keyword}, '%')
+                    OR uav_aircraft.pilot_name LIKE CONCAT('%', #{keyword}, '%')
+                    OR uav_aircraft.pilot_phone LIKE CONCAT('%', #{keyword}, '%')
+                )
+            </if>
+        </where>
+        ORDER BY uav_aircraft.create_time DESC
+        LIMIT #{offset}, #{size}
+    </select>
+
+    <update id="updateStatusById">
+        UPDATE uav_aircraft SET status = #{status} WHERE id = #{id}
+    </update>
+
+    <update id="updateNoFlyUntil">
+        UPDATE uav_aircraft SET no_fly_until = #{noFlyUntil} WHERE id = #{id}
+    </update>
+
+    <!-- 统计待审核飞行器数 -->
+    <select id="countPendingApproval" resultType="long">
+        SELECT COUNT(*)
+        FROM uav_aircraft
+        WHERE approval_status = 'PENDING'
+    </select>
+</mapper>

@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.csu.cityuavdtcs.mapper.FlightLogMapper">
+    <resultMap id="BaseResultMap" type="com.csu.cityuavdtcs.entity.FlightLog">
+        <id column="id" property="id"/>
+        <result column="task_id" property="taskId"/>
+        <result column="aircraft_id" property="aircraftId"/>
+        <result column="pilot_id" property="pilotId"/>
+        <result column="start_time" property="startTime"/>
+        <result column="end_time" property="endTime"/>
+        <result column="flight_duration" property="flightDuration"/>
+        <result column="flight_distance" property="flightDistance"/>
+        <result column="max_altitude" property="maxAltitude"/>
+        <result column="avg_speed" property="avgSpeed"/>
+        <result column="trajectory" property="trajectory"/>
+        <result column="battery_usage" property="batteryUsage"/>
+        <result column="status" property="status"/>
+        <result column="remarks" property="remarks"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, task_id, aircraft_id, pilot_id, start_time, end_time, flight_duration, flight_distance,
+        max_altitude, avg_speed, trajectory, battery_usage, status, remarks, create_time
+    </sql>
+
+    <insert id="insert" parameterType="com.csu.cityuavdtcs.entity.FlightLog" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO flight_log (task_id, aircraft_id, pilot_id, start_time, end_time, flight_duration, flight_distance, max_altitude, avg_speed, trajectory, battery_usage, status, remarks)
+        VALUES (#{taskId}, #{aircraftId}, #{pilotId}, #{startTime}, #{endTime}, #{flightDuration}, #{flightDistance}, #{maxAltitude}, #{avgSpeed}, #{trajectory}, #{batteryUsage}, #{status}, #{remarks})
+    </insert>
+
+    <select id="selectById" parameterType="long" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM flight_log WHERE id = #{id}
+    </select>
+
+    <select id="selectByTaskId" parameterType="long" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM flight_log WHERE task_id = #{taskId}
+    </select>
+
+    <select id="selectByAircraftId" parameterType="long" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM flight_log WHERE aircraft_id = #{aircraftId} ORDER BY start_time DESC
+    </select>
+
+    <select id="selectByPilotId" parameterType="long" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM flight_log WHERE pilot_id = #{pilotId} ORDER BY start_time DESC
+    </select>
+
+    <select id="selectList" parameterType="com.csu.cityuavdtcs.entity.FlightLog" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM flight_log
+        <where>
+            <if test="taskId != null">AND task_id = #{taskId}</if>
+            <if test="aircraftId != null">AND aircraft_id = #{aircraftId}</if>
+            <if test="pilotId != null">AND pilot_id = #{pilotId}</if>
+        </where>
+        ORDER BY start_time DESC
+    </select>
+
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM flight_log ORDER BY start_time DESC
+    </select>
+    
+    <!-- 查询带有详细信息的飞行日志列表 -->
+    <resultMap id="DetailResultMap" type="com.csu.cityuavdtcs.dto.FlightLogDetailDTO">
+        <id column="id" property="id"/>
+        <result column="task_id" property="taskId"/>
+        <result column="aircraft_id" property="aircraftId"/>
+        <result column="pilot_id" property="pilotId"/>
+        <result column="start_time" property="startTime"/>
+        <result column="end_time" property="endTime"/>
+        <result column="flight_duration" property="flightDuration"/>
+        <result column="flight_distance" property="flightDistance"/>
+        <result column="max_altitude" property="maxAltitude"/>
+        <result column="avg_speed" property="avgSpeed"/>
+        <result column="trajectory" property="trajectory"/>
+        <result column="battery_usage" property="batteryUsage"/>
+        <result column="status" property="status"/>
+        <result column="remarks" property="remarks"/>
+        <result column="create_time" property="createTime"/>
+        <result column="task_no" property="taskNo"/>
+        <result column="task_name" property="taskName"/>
+        <result column="task_type" property="taskType"/>
+        <result column="aircraft_name" property="aircraftName"/>
+        <result column="aircraft_model" property="aircraftModel"/>
+        <result column="pilot_name" property="pilotName"/>
+        <result column="pilot_phone" property="pilotPhone"/>
+        <result column="airspace_shape" property="airspaceShape"/>
+        <result column="airspace_lng" property="airspaceLng"/>
+        <result column="airspace_lat" property="airspaceLat"/>
+        <result column="airspace_radius" property="airspaceRadius"/>
+        <result column="airspace_points" property="airspacePoints"/>
+    </resultMap>
+    
+    <select id="selectDetailList" resultMap="DetailResultMap">
+        SELECT 
+            fl.id, fl.task_id, fl.aircraft_id, fl.pilot_id,
+            fl.start_time, fl.end_time, fl.flight_duration, fl.flight_distance,
+            fl.max_altitude, fl.avg_speed, fl.trajectory, fl.battery_usage,
+            fl.status, fl.remarks, fl.create_time,
+            t.task_no, t.task_name, t.task_type,
+            t.airspace_shape, t.airspace_lng, t.airspace_lat, t.airspace_radius, t.airspace_points,
+            t.pilot_name, t.pilot_phone,
+            a.aircraft_name, a.aircraft_type as aircraft_model
+        FROM flight_log fl
+        LEFT JOIN uav_task t ON fl.task_id = t.id
+        LEFT JOIN uav_aircraft a ON fl.aircraft_id = a.id
+        ORDER BY fl.start_time DESC
+    </select>
+
+    <select id="countDetailList" resultType="long">
+        SELECT COUNT(1) FROM flight_log fl
+    </select>
+
+    <select id="selectDetailPage" resultMap="DetailResultMap">
+        SELECT
+            fl.id, fl.task_id, fl.aircraft_id, fl.pilot_id,
+            fl.start_time, fl.end_time, fl.flight_duration, fl.flight_distance,
+            fl.max_altitude, fl.avg_speed, fl.trajectory, fl.battery_usage,
+            fl.status, fl.remarks, fl.create_time,
+            t.task_no, t.task_name, t.task_type,
+            t.airspace_shape, t.airspace_lng, t.airspace_lat, t.airspace_radius, t.airspace_points,
+            t.pilot_name, t.pilot_phone,
+            a.aircraft_name, a.aircraft_type as aircraft_model
+        FROM flight_log fl
+        LEFT JOIN uav_task t ON fl.task_id = t.id
+        LEFT JOIN uav_aircraft a ON fl.aircraft_id = a.id
+        ORDER BY fl.start_time DESC
+        LIMIT #{offset}, #{size}
+    </select>
+</mapper>

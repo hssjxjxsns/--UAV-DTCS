@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.csu.cityuavdtcs.mapper.AirspaceMapper">
+    <resultMap id="BaseResultMap" type="com.csu.cityuavdtcs.entity.Airspace">
+        <id column="id" property="id"/>
+        <result column="airspace_name" property="airspaceName"/>
+        <result column="airspace_type" property="airspaceType"/>
+        <result column="airspace_level" property="airspaceLevel"/>
+        <result column="min_altitude" property="minAltitude"/>
+        <result column="max_altitude" property="maxAltitude"/>
+        <result column="shape_type" property="shapeType"/>
+        <result column="circle_center" property="circleCenter"/>
+        <result column="circle_radius" property="circleRadius"/>
+        <result column="boundary_polygon" property="boundaryPolygon"/>
+        <result column="description" property="description"/>
+        <result column="no_fly_reason" property="noFlyReason"/>
+        <result column="no_fly_start_time" property="noFlyStartTime"/>
+        <result column="no_fly_end_time" property="noFlyEndTime"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, airspace_name, airspace_type, airspace_level, min_altitude, max_altitude, shape_type, circle_center, circle_radius, boundary_polygon, description, no_fly_reason, no_fly_start_time, no_fly_end_time, status, create_time, update_time
+    </sql>
+
+    <insert id="insert" parameterType="com.csu.cityuavdtcs.entity.Airspace" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO airspace (airspace_name, airspace_type, airspace_level, min_altitude, max_altitude, shape_type, circle_center, circle_radius, boundary_polygon, description, no_fly_reason, no_fly_start_time, no_fly_end_time, status)
+        VALUES (#{airspaceName}, #{airspaceType}, #{airspaceLevel}, #{minAltitude}, #{maxAltitude}, #{shapeType}, #{circleCenter}, #{circleRadius}, #{boundaryPolygon}, #{description}, #{noFlyReason}, #{noFlyStartTime}, #{noFlyEndTime}, #{status})
+    </insert>
+
+    <update id="updateById" parameterType="com.csu.cityuavdtcs.entity.Airspace">
+        UPDATE airspace
+        <set>
+            <if test="airspaceName != null">airspace_name = #{airspaceName},</if>
+            <if test="airspaceType != null">airspace_type = #{airspaceType},</if>
+            <if test="airspaceLevel != null">airspace_level = #{airspaceLevel},</if>
+            <if test="minAltitude != null">min_altitude = #{minAltitude},</if>
+            <if test="maxAltitude != null">max_altitude = #{maxAltitude},</if>
+            <if test="shapeType != null">shape_type = #{shapeType},</if>
+            <if test="circleCenter != null">circle_center = #{circleCenter},</if>
+            <if test="circleRadius != null">circle_radius = #{circleRadius},</if>
+            <if test="boundaryPolygon != null">boundary_polygon = #{boundaryPolygon},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="noFlyReason != null">no_fly_reason = #{noFlyReason},</if>
+            <if test="noFlyStartTime != null">no_fly_start_time = #{noFlyStartTime},</if>
+            <if test="noFlyEndTime != null">no_fly_end_time = #{noFlyEndTime},</if>
+            <if test="status != null">status = #{status},</if>
+            update_time = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById" parameterType="long">
+        DELETE FROM airspace WHERE id = #{id}
+    </delete>
+
+    <update id="updateStatusById">
+        UPDATE airspace SET status = #{status}, update_time = NOW() WHERE id = #{id}
+    </update>
+
+    <select id="selectById" parameterType="long" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM airspace WHERE id = #{id}
+    </select>
+
+    <select id="selectByType" parameterType="string" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM airspace WHERE airspace_type = #{type}
+    </select>
+
+    <select id="selectListByType" parameterType="string" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM airspace 
+        WHERE airspace_type = #{type} AND status = 1
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="selectList" parameterType="com.csu.cityuavdtcs.entity.Airspace" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM airspace
+        <where>
+            <if test="airspaceType != null and airspaceType != ''">AND airspace_type = #{airspaceType}</if>
+            <if test="status != null">AND status = #{status}</if>
+        </where>
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM airspace ORDER BY id DESC
+    </select>
+
+    <select id="selectEnabled" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM airspace WHERE status = 1 ORDER BY id DESC
+    </select>
+
+    <select id="countByQuery" resultType="long">
+        SELECT COUNT(1) FROM airspace
+        <where>
+            <if test="name != null and name != ''">AND airspace_name LIKE CONCAT('%', #{name}, '%')</if>
+            <if test="type != null and type != ''">AND airspace_type = #{type}</if>
+            <if test="status != null">AND status = #{status}</if>
+        </where>
+    </select>
+
+    <select id="selectPageByQuery" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM airspace
+        <where>
+            <if test="name != null and name != ''">AND airspace_name LIKE CONCAT('%', #{name}, '%')</if>
+            <if test="type != null and type != ''">AND airspace_type = #{type}</if>
+            <if test="status != null">AND status = #{status}</if>
+        </where>
+        ORDER BY create_time DESC
+        LIMIT #{offset}, #{size}
+    </select>
+</mapper>

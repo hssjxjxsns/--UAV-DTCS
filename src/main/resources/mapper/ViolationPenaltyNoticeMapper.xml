@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.csu.cityuavdtcs.mapper.ViolationPenaltyNoticeMapper">
+
+    <resultMap id="BaseResultMap" type="com.csu.cityuavdtcs.entity.ViolationPenaltyNotice">
+        <id column="id" property="id"/>
+        <result column="violation_record_id" property="violationRecordId"/>
+        <result column="aircraft_id" property="aircraftId"/>
+        <result column="penalty_type" property="penaltyType"/>
+        <result column="penalty_title" property="penaltyTitle"/>
+        <result column="penalty_content" property="penaltyContent"/>
+        <result column="penalty_status" property="penaltyStatus"/>
+        <result column="duration_hours" property="durationHours"/>
+        <result column="decision_time" property="decisionTime"/>
+        <result column="publish_time" property="publishTime"/>
+        <result column="operator_id" property="operatorId"/>
+        <result column="notification_id" property="notificationId"/>
+        <result column="appeal_count" property="appealCount"/>
+        <result column="appeal_reason" property="appealReason"/>
+        <result column="appeal_time" property="appealTime"/>
+        <result column="owner_id" property="ownerId"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, violation_record_id, aircraft_id, penalty_type, penalty_title, penalty_content,
+        penalty_status, duration_hours, decision_time, publish_time, operator_id, notification_id,
+        appeal_count, appeal_reason, appeal_time, owner_id,
+        create_time, update_time
+    </sql>
+
+    <insert id="insert" parameterType="com.csu.cityuavdtcs.entity.ViolationPenaltyNotice" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO violation_penalty_notice (
+            violation_record_id, aircraft_id, penalty_type, penalty_title, penalty_content,
+            penalty_status, duration_hours, decision_time, publish_time, operator_id, notification_id,
+            appeal_count, appeal_reason, appeal_time, owner_id,
+            create_time, update_time
+        ) VALUES (
+            #{violationRecordId}, #{aircraftId}, #{penaltyType}, #{penaltyTitle}, #{penaltyContent},
+            COALESCE(#{penaltyStatus}, 'PUBLISHED'), #{durationHours}, #{decisionTime}, #{publishTime}, #{operatorId}, #{notificationId},
+            COALESCE(#{appealCount}, 0), #{appealReason}, #{appealTime}, #{ownerId},
+            COALESCE(#{createTime}, NOW()), COALESCE(#{updateTime}, NOW())
+        )
+    </insert>
+
+    <select id="selectLatestByViolationRecordId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM violation_penalty_notice
+        WHERE violation_record_id = #{violationRecordId}
+        ORDER BY publish_time DESC, id DESC
+        LIMIT 1
+    </select>
+
+    <select id="countByPenaltyType" resultType="map">
+        SELECT penalty_type AS penaltyType, COUNT(1) AS count
+        FROM violation_penalty_notice
+        WHERE publish_time &gt;= #{startTime}
+          AND publish_time &lt; #{endTime}
+        GROUP BY penalty_type
+        ORDER BY count DESC
+    </select>
+
+    <select id="selectLatestPublished" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM violation_penalty_notice
+        WHERE penalty_status = 'PUBLISHED'
+        ORDER BY publish_time DESC, id DESC
+        LIMIT #{limit}
+    </select>
+
+    <select id="selectAllByQuery" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM violation_penalty_notice
+        <where>
+            <if test="penaltyStatus != null and penaltyStatus != ''">
+                AND penalty_status = #{penaltyStatus}
+            </if>
+            <if test="penaltyTypes != null and penaltyTypes != ''">
+                AND penalty_type IN
+                <foreach item="t" collection="penaltyTypes.split(',')" open="(" separator="," close=")">
+                    #{t}
+                </foreach>
+            </if>
+        </where>
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM violation_penalty_notice
+        WHERE id = #{id}
+    </select>
+
+    <update id="updateStatus">
+        UPDATE violation_penalty_notice
+        SET penalty_status = #{penaltyStatus}, update_time = #{updateTime}
+        WHERE id = #{id}
+    </update>
+
+    <select id="selectByOwnerId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM violation_penalty_notice
+        WHERE owner_id = #{ownerId}
+        ORDER BY create_time DESC
+    </select>
+
+    <update id="incrementAppealCount">
+        UPDATE violation_penalty_notice
+        SET appeal_count = appeal_count + 1,
+            appeal_reason = #{appealReason},
+            appeal_time = #{appealTime},
+            penalty_status = 'APPEALING',
+            update_time = NOW()
+        WHERE id = #{id} AND appeal_count &lt; 3
+    </update>
+
+    <update id="updateAppealInfo">
+        UPDATE violation_penalty_notice
+        SET penalty_status = #{penaltyStatus},
+            appeal_reason = #{appealReason},
+            appeal_time = #{appealTime},
+            appeal_count = #{appealCount},
+            update_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM violation_penalty_notice
+        ORDER BY create_time DESC
+    </select>
+
+</mapper>

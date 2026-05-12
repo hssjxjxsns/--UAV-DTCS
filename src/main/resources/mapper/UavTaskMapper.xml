@@ -1,0 +1,404 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.csu.cityuavdtcs.mapper.UavTaskMapper">
+    <resultMap id="BaseResultMap" type="com.csu.cityuavdtcs.entity.UavTask">
+        <id column="id" property="id"/>
+        <result column="task_no" property="taskNo"/>
+        <result column="task_name" property="taskName"/>
+        <result column="task_type" property="taskType"/>
+        <result column="creator_id" property="creatorId"/>
+        <result column="pilot_name" property="pilotName"/>
+        <result column="pilot_phone" property="pilotPhone"/>
+        <result column="pilot_id_card" property="pilotIdCard"/>
+        <result column="aircraft_id" property="aircraftId"/>
+        <result column="province" property="province"/>
+        <result column="airspace_id" property="airspaceId"/>
+        <result column="airspace_lat" property="airspaceLat"/>
+        <result column="airspace_lng" property="airspaceLng"/>
+        <result column="airspace_radius" property="airspaceRadius"/>
+        <result column="airspace_shape" property="airspaceShape"/>
+        <result column="airspace_points" property="airspacePoints"/>
+        <result column="start_point" property="startPoint"/>
+        <result column="end_point" property="endPoint"/>
+        <result column="route_info" property="routeInfo"/>
+        <result column="altitude" property="altitude"/>
+        <result column="start_time" property="startTime"/>
+        <result column="end_time" property="endTime"/>
+        <result column="description" property="description"/>
+        <result column="approval_status" property="approvalStatus"/>
+        <result column="approver_id" property="approverId"/>
+        <result column="approve_time" property="approveTime"/>
+        <result column="approve_remark" property="approveRemark"/>
+        <result column="status" property="status"/>
+        <result column="progress" property="progress"/>
+        <result column="real_route_points" property="realRoutePoints"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="control_mode" property="controlMode"/>
+        <result column="flight_mode" property="flightMode"/>
+        <result column="activity_type" property="activityType"/>
+        <result column="aerodrome_info" property="aerodromeInfo"/>
+        <result column="airspace_flight_type" property="airspaceFlightType"/>
+        <result column="route_plan_strategy" property="routePlanStrategy"/>
+        <result column="route_plan_meta" property="routePlanMeta"/>
+        <result column="polygon_points" property="polygonPoints"/>
+        <result column="is_recurring" property="isRecurring"/>
+        <result column="recurring_week_days" property="recurringWeekDays"/>
+        <result column="daily_start_time" property="dailyStartTime"/>
+        <result column="daily_end_time" property="dailyEndTime"/>
+        <result column="recurring_start_date" property="recurringStartDate"/>
+        <result column="recurring_end_date" property="recurringEndDate"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, task_no, task_name, task_type, creator_id, pilot_name, pilot_phone, pilot_id_card,
+        aircraft_id, province, airspace_id, airspace_lat, airspace_lng, airspace_radius, airspace_shape, airspace_points,
+        start_point, end_point,
+        route_info, altitude, start_time, end_time, description,
+        approval_status, approver_id, approve_time, approve_remark,
+        status, progress, real_route_points,
+        create_time, update_time,
+        control_mode, flight_mode, activity_type, aerodrome_info,
+        airspace_flight_type, route_plan_strategy, route_plan_meta, polygon_points,
+        is_recurring, recurring_week_days, daily_start_time, daily_end_time, recurring_start_date, recurring_end_date
+    </sql>
+
+    <insert id="insert" parameterType="com.csu.cityuavdtcs.entity.UavTask" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO uav_task (task_no, task_name, task_type, creator_id, pilot_name, pilot_phone, pilot_id_card,
+            aircraft_id, province, airspace_id, airspace_lat, airspace_lng, airspace_radius, airspace_shape, airspace_points,
+            route_info, altitude, start_time, end_time, description,
+            approval_status, status, progress,
+            control_mode, flight_mode, activity_type, aerodrome_info,
+            airspace_flight_type, route_plan_strategy, route_plan_meta,
+            is_recurring, recurring_week_days, daily_start_time, daily_end_time, recurring_start_date, recurring_end_date)
+        VALUES (#{taskNo}, #{taskName}, #{taskType}, #{creatorId}, #{pilotName}, #{pilotPhone}, #{pilotIdCard},
+            #{aircraftId}, #{province}, #{airspaceId}, #{airspaceLat}, #{airspaceLng}, #{airspaceRadius}, #{airspaceShape}, #{airspacePoints},
+            #{routeInfo}, #{altitude}, #{startTime}, #{endTime}, #{description},
+            #{approvalStatus}, #{status}, #{progress},
+            #{controlMode}, #{flightMode}, #{activityType}, #{aerodromeInfo},
+            #{airspaceFlightType}, #{routePlanStrategy}, #{routePlanMeta},
+            #{isRecurring}, #{recurringWeekDays}, #{dailyStartTime}, #{dailyEndTime}, #{recurringStartDate}, #{recurringEndDate})
+    </insert>
+
+    <update id="updateById" parameterType="com.csu.cityuavdtcs.entity.UavTask">
+        UPDATE uav_task
+        <set>
+            <if test="taskName != null">task_name = #{taskName},</if>
+            <if test="taskType != null">task_type = #{taskType},</if>
+            <if test="pilotName != null">pilot_name = #{pilotName},</if>
+            <if test="pilotPhone != null">pilot_phone = #{pilotPhone},</if>
+            <if test="pilotIdCard != null">pilot_id_card = #{pilotIdCard},</if>
+            <if test="aircraftId != null">aircraft_id = #{aircraftId},</if>
+            <if test="province != null">province = #{province},</if>
+            <if test="airspaceId != null">airspace_id = #{airspaceId},</if>
+            <if test="airspaceLat != null">airspace_lat = #{airspaceLat},</if>
+            <if test="airspaceLng != null">airspace_lng = #{airspaceLng},</if>
+            <if test="airspaceRadius != null">airspace_radius = #{airspaceRadius},</if>
+            <if test="airspaceShape != null">airspace_shape = #{airspaceShape},</if>
+            <if test="airspacePoints != null">airspace_points = #{airspacePoints},</if>
+            <if test="routeInfo != null">route_info = #{routeInfo},</if>
+            <if test="altitude != null">altitude = #{altitude},</if>
+            <if test="startTime != null">start_time = #{startTime},</if>
+            <if test="endTime != null">end_time = #{endTime},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="approvalStatus != null">approval_status = #{approvalStatus},</if>
+            <if test="approverId != null">approver_id = #{approverId},</if>
+            <if test="approveTime != null">approve_time = #{approveTime},</if>
+            <if test="approveRemark != null">approve_remark = #{approveRemark},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="progress != null">progress = #{progress},</if>
+            <if test="realRoutePoints != null">real_route_points = #{realRoutePoints},</if>
+            <if test="controlMode != null">control_mode = #{controlMode},</if>
+            <if test="flightMode != null">flight_mode = #{flightMode},</if>
+            <if test="activityType != null">activity_type = #{activityType},</if>
+            <if test="aerodromeInfo != null">aerodrome_info = #{aerodromeInfo},</if>
+            <if test="airspaceFlightType != null">airspace_flight_type = #{airspaceFlightType},</if>
+            <if test="routePlanStrategy != null">route_plan_strategy = #{routePlanStrategy},</if>
+            <if test="routePlanMeta != null">route_plan_meta = #{routePlanMeta},</if>
+            <if test="polygonPoints != null">polygon_points = #{polygonPoints},</if>
+            <if test="isRecurring != null">is_recurring = #{isRecurring},</if>
+            <if test="recurringWeekDays != null">recurring_week_days = #{recurringWeekDays},</if>
+            <if test="dailyStartTime != null">daily_start_time = #{dailyStartTime},</if>
+            <if test="dailyEndTime != null">daily_end_time = #{dailyEndTime},</if>
+            <if test="recurringStartDate != null">recurring_start_date = #{recurringStartDate},</if>
+            <if test="recurringEndDate != null">recurring_end_date = #{recurringEndDate},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById" parameterType="long">
+        DELETE FROM uav_task WHERE id = #{id}
+    </delete>
+
+    <select id="selectById" parameterType="long" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM uav_task WHERE id = #{id}
+    </select>
+
+    <select id="selectByCreatorId" parameterType="long" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM uav_task WHERE creator_id = #{creatorId} ORDER BY create_time DESC
+    </select>
+
+    <select id="selectForCommunity" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM uav_task
+        WHERE creator_id = #{creatorId} AND (approval_status = 'APPROVED' OR status = 'COMPLETED')
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="selectList" parameterType="com.csu.cityuavdtcs.entity.UavTask" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM uav_task
+        <where>
+            <if test="creatorId != null">AND creator_id = #{creatorId}</if>
+            <if test="taskName != null and taskName != ''">AND task_name LIKE CONCAT('%', #{taskName}, '%')</if>
+            <if test="taskType != null and taskType != ''">AND task_type = #{taskType}</if>
+            <if test="status != null and status != ''">AND status = #{status}</if>
+            <if test="approvalStatus != null and approvalStatus != ''">AND approval_status = #{approvalStatus}</if>
+            <if test="province != null and province != ''">
+                AND (
+                    province = #{province}
+                    OR REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(province,'特别行政区',''),'自治区',''),'壮族',''),'回族',''),'维吾尔',''),'省',''),'市','')
+                       = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(#{province},'特别行政区',''),'自治区',''),'壮族',''),'回族',''),'维吾尔',''),'省',''),'市','')
+                )
+            </if>
+        </where>
+        ORDER BY create_time DESC
+    </select>
+
+    <update id="updateStatusById">
+        UPDATE uav_task SET status = #{status} WHERE id = #{id}
+    </update>
+
+    <update id="updateProgressById">
+        UPDATE uav_task SET progress = #{progress} WHERE id = #{id}
+    </update>
+
+    <select id="countByQuery" resultType="long">
+        SELECT COUNT(1) FROM uav_task
+        <where>
+            <if test="creatorId != null">AND creator_id = #{creatorId}</if>
+            <if test="taskName != null and taskName != ''">AND task_name LIKE CONCAT('%', #{taskName}, '%')</if>
+            <if test="taskType != null and taskType != ''">AND task_type = #{taskType}</if>
+            <if test="status != null and status != ''">AND status = #{status}</if>
+            <if test="approvalStatus != null and approvalStatus != ''">AND approval_status = #{approvalStatus}</if>
+            <if test="province != null and province != ''">
+                AND (
+                    province = #{province}
+                    OR REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(province,'特别行政区',''),'自治区',''),'壮族',''),'回族',''),'维吾尔',''),'省',''),'市','')
+                       = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(#{province},'特别行政区',''),'自治区',''),'壮族',''),'回族',''),'维吾尔',''),'省',''),'市','')
+                )
+            </if>
+        </where>
+    </select>
+
+    <select id="selectPageByQuery" resultMap="BaseResultMap">
+        SELECT uav_task.id, uav_task.task_no, uav_task.task_name, uav_task.task_type, uav_task.creator_id,
+               uav_task.pilot_name, uav_task.pilot_phone, uav_task.pilot_id_card, uav_task.aircraft_id,
+               uav_task.province, uav_task.airspace_id, uav_task.airspace_lat, uav_task.airspace_lng,
+               uav_task.airspace_radius, uav_task.airspace_shape, uav_task.airspace_points,
+               uav_task.start_point, uav_task.end_point, uav_task.route_info, uav_task.altitude,
+               uav_task.start_time, uav_task.end_time, uav_task.description, uav_task.approval_status,
+               uav_task.approver_id, uav_task.approve_time, uav_task.approve_remark, uav_task.status,
+               uav_task.progress, uav_task.real_route_points, uav_task.create_time, uav_task.update_time,
+               uav_task.control_mode, uav_task.flight_mode, uav_task.activity_type, uav_task.aerodrome_info,
+               uav_task.airspace_flight_type, uav_task.route_plan_strategy, uav_task.route_plan_meta, uav_task.polygon_points,
+               uav_task.is_recurring, uav_task.recurring_week_days, uav_task.daily_start_time, uav_task.daily_end_time,
+               uav_task.recurring_start_date, uav_task.recurring_end_date
+        FROM uav_task
+        LEFT JOIN sys_user su ON uav_task.creator_id = su.id
+        <where>
+            <if test="creatorId != null">AND uav_task.creator_id = #{creatorId}</if>
+            <if test="taskName != null and taskName != ''">AND uav_task.task_name LIKE CONCAT('%', #{taskName}, '%')</if>
+            <if test="taskType != null and taskType != ''">AND uav_task.task_type = #{taskType}</if>
+            <if test="status != null and status != ''">AND uav_task.status = #{status}</if>
+            <if test="approvalStatus != null and approvalStatus != ''">AND uav_task.approval_status = #{approvalStatus}</if>
+            <if test="province != null and province != ''">
+                AND (
+                    uav_task.province = #{province}
+                    OR REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(uav_task.province,'特别行政区',''),'自治区',''),'壮族',''),'回族',''),'维吾尔',''),'省',''),'市','')
+                       = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(#{province},'特别行政区',''),'自治区',''),'壮族',''),'回族',''),'维吾尔',''),'省',''),'市','')
+                )
+            </if>
+        </where>
+        ORDER BY uav_task.create_time DESC
+        LIMIT #{offset}, #{size}
+    </select>
+
+    <!-- 按任务类型统计 -->
+    <select id="countByTaskType" resultType="map">
+        SELECT task_type as taskType, COUNT(1) as count
+        FROM uav_task
+        WHERE 1=1
+        <if test="startTime != null">
+            AND start_time &gt;= #{startTime}
+        </if>
+        <if test="endTime != null">
+            AND start_time &lt;= #{endTime}
+        </if>
+        GROUP BY task_type
+    </select>
+
+    <!-- 统计当前时间段内预计飞行的飞行器数量 -->
+    <select id="countExpectedAircraft" resultType="long">
+        SELECT COUNT(DISTINCT aircraft_id)
+        FROM uav_task
+        WHERE approval_status = 'APPROVED'
+          AND start_time &lt;= #{now}
+          AND end_time &gt;= #{now}
+    </select>
+
+    <!-- 统计今日待执行计划数（已审批但未开始的任务） -->
+    <select id="countPendingTasks" resultType="long">
+        SELECT COUNT(*)
+        FROM uav_task
+        WHERE approval_status = 'APPROVED'
+          AND status = 'PENDING'
+          AND start_time &gt;= #{startTime}
+          AND start_time &lt;= #{endTime}
+    </select>
+
+    <!-- 查询当前时间段内正在执行的任务 -->
+    <select id="selectActiveTasks" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM uav_task
+        WHERE approval_status = 'APPROVED'
+          AND start_time &lt;= #{now}
+          AND end_time &gt;= #{now}
+        <if test="province != null and province != ''">
+            AND (
+                province = #{province}
+                OR REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(province,'特别行政区',''),'自治区',''),'壮族',''),'回族',''),'维吾尔',''),'省',''),'市','')
+                = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(#{province},'特别行政区',''),'自治区',''),'壮族',''),'回族',''),'维吾尔',''),'省',''),'市','')
+            )
+        </if>
+        ORDER BY start_time ASC
+    </select>
+
+    <!-- 根据飞行器ID和当前时间查询正在执行的任务 -->
+    <select id="selectActiveTaskByAircraftId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM uav_task
+        WHERE aircraft_id = #{aircraftId}
+          AND approval_status = 'APPROVED'
+          AND start_time &lt;= #{now}
+          AND end_time &gt;= #{now}
+        LIMIT 1
+    </select>
+
+    <!-- 根据飞行器ID和当前时间查询正在执行的任务列表（用于地理围栏检测） -->
+    <select id="selectActiveTasksByAircraftId" resultType="java.util.HashMap">
+        SELECT id, aircraft_id, route_info, real_route_points, status, province
+        FROM uav_task
+        WHERE aircraft_id = #{aircraftId}
+          AND approval_status = 'APPROVED'
+          AND start_time &lt;= #{now}
+          AND end_time &gt;= #{now}
+        ORDER BY start_time ASC
+    </select>
+
+    <!-- 根据飞行器ID查询最近执行的任务（用于追加轨迹） -->
+    <select id="selectLatestTaskByAircraftId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM uav_task
+        WHERE aircraft_id = #{aircraftId}
+          AND approval_status = 'APPROVED'
+        ORDER BY update_time DESC
+        LIMIT 1
+    </select>
+
+    <!-- 查询正在执行的任务（用于三维大屏展示） -->
+    <select id="selectExecutingTasks" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM uav_task
+        WHERE status = 'EXECUTING'
+        <if test="province != null and province != ''">
+            AND (
+                province = #{province}
+                OR REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(province,'特别行政区',''),'自治区',''),'壮族',''),'回族',''),'维吾尔',''),'省',''),'市','')
+                = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(#{province},'特别行政区',''),'自治区',''),'壮族',''),'回族',''),'维吾尔',''),'省',''),'市','')
+            )
+        </if>
+        ORDER BY update_time DESC
+    </select>
+
+    <!-- 追加真实航线坐标点（包含高度，格式: [lng,lat,alt]） -->
+    <update id="appendRoutePoint">
+        UPDATE uav_task 
+        SET real_route_points = CASE 
+            WHEN real_route_points IS NULL OR real_route_points = '' THEN #{pointJson}
+            ELSE CONCAT(real_route_points, ',', #{pointJson})
+        END
+        WHERE id = #{id}
+    </update>
+
+    <!-- 清空真实航线信息（任务开始时） -->
+    <update id="clearRealRoutePoints">
+        UPDATE uav_task 
+        SET real_route_points = NULL
+        WHERE id = #{id}
+    </update>
+
+    <!-- 统计指定坐标和时间范围内的并发任务数（使用Haversine公式计算距离） -->
+    <select id="countSpatialConcurrentTasks" resultType="long">
+        SELECT COUNT(1) FROM uav_task
+        WHERE approval_status = 'APPROVED'
+          AND id != #{excludeTaskId}
+          AND airspace_lat IS NOT NULL
+          AND airspace_lng IS NOT NULL
+          AND (
+              (start_time &lt;= #{endTime} AND end_time &gt;= #{startTime})
+          )
+          AND (
+              6371 * ACOS(
+                  COS(RADIANS(#{lat})) * COS(RADIANS(airspace_lat)) *
+                  COS(RADIANS(airspace_lng) - RADIANS(#{lng})) +
+                  SIN(RADIANS(#{lat})) * SIN(RADIANS(airspace_lat))
+              )
+          ) &lt;= #{radiusKm}
+    </select>
+
+    <!-- 统计当天已完成的任务数量 -->
+    <select id="countCompletedToday" resultType="long">
+        SELECT COUNT(1) FROM uav_task
+        WHERE status = 'COMPLETED'
+          AND end_time &gt;= #{startTime}
+          AND end_time &lt;= #{endTime}
+        <if test="province != null and province != ''">
+            AND province = #{province}
+        </if>
+    </select>
+
+    <!-- 统计今日飞行次数（已完成的任务数） -->
+    <select id="countTodayFlights" resultType="long">
+        SELECT COUNT(1) FROM uav_task
+        WHERE status = 'COMPLETED'
+          AND end_time >= #{startTime}
+          AND end_time &lt; #{endTime}
+    </select>
+
+    <!-- 统计今日总飞行时长（分钟）- 包括已完成和正在进行的任务 -->
+    <select id="sumTodayFlightDuration" resultType="long">
+        SELECT COALESCE(
+            SUM(
+                CASE 
+                    WHEN status = 'COMPLETED' AND end_time IS NOT NULL 
+                    THEN TIMESTAMPDIFF(MINUTE, start_time, end_time)
+                    WHEN status = 'EXECUTING' 
+                    THEN TIMESTAMPDIFF(MINUTE, start_time, NOW())
+                    ELSE 0
+                END
+            ), 
+        0)
+        FROM uav_task
+        WHERE (status = 'COMPLETED' OR status = 'EXECUTING')
+          AND start_time IS NOT NULL
+          AND (
+              -- 今日已完成任务：结束时间在今日
+              (status = 'COMPLETED' AND end_time >= #{startTime} AND end_time &lt; #{endTime})
+              OR 
+              -- 今日开始的任务：开始时间在今日
+              (status = 'EXECUTING' AND start_time >= #{startTime} AND start_time &lt; #{endTime})
+          )
+    </select>
+
+    <!-- 统计待审核任务数 -->
+    <select id="countPendingApproval" resultType="long">
+        SELECT COUNT(*)
+        FROM uav_task
+        WHERE approval_status = 'PENDING'
+    </select>
+</mapper>

@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.csu.cityuavdtcs.mapper.IdentityLibraryMapper">
+
+    <resultMap id="BaseResultMap" type="com.csu.cityuavdtcs.entity.IdentityLibrary">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="real_name" property="realName"/>
+        <result column="id_card" property="idCard"/>
+        <result column="phone" property="phone"/>
+        <result column="id_card_front" property="idCardFront"/>
+        <result column="id_card_back" property="idCardBack"/>
+        <result column="verify_status" property="verifyStatus"/>
+        <result column="verify_time" property="verifyTime"/>
+        <result column="verify_remark" property="verifyRemark"/>
+        <result column="is_default" property="isDefault"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.csu.cityuavdtcs.entity.IdentityLibrary" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO identity_library (user_id, real_name, id_card, phone, id_card_front, id_card_back, verify_status,
+                                    verify_time, verify_remark, is_default, create_time, update_time)
+        VALUES (#{userId}, #{realName}, #{idCard}, #{phone}, #{idCardFront}, #{idCardBack}, #{verifyStatus},
+                #{verifyTime}, #{verifyRemark}, #{isDefault}, #{createTime}, #{updateTime})
+    </insert>
+
+    <update id="update" parameterType="com.csu.cityuavdtcs.entity.IdentityLibrary">
+        UPDATE identity_library
+        <set>
+            <if test="realName != null">real_name = #{realName},</if>
+            <if test="idCard != null">id_card = #{idCard},</if>
+            <if test="phone != null">phone = #{phone},</if>
+            <if test="idCardFront != null">id_card_front = #{idCardFront},</if>
+            <if test="idCardBack != null">id_card_back = #{idCardBack},</if>
+            <if test="verifyStatus != null">verify_status = #{verifyStatus},</if>
+            <if test="verifyTime != null">verify_time = #{verifyTime},</if>
+            <if test="verifyRemark != null">verify_remark = #{verifyRemark},</if>
+            <if test="isDefault != null">is_default = #{isDefault},</if>
+            update_time = #{updateTime}
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="delete" parameterType="java.lang.Long">
+        DELETE FROM identity_library WHERE id = #{id}
+    </delete>
+
+    <select id="getById" parameterType="java.lang.Long" resultMap="BaseResultMap">
+        SELECT * FROM identity_library WHERE id = #{id}
+    </select>
+
+    <select id="getByUserId" parameterType="java.lang.Long" resultMap="BaseResultMap">
+        SELECT * FROM identity_library WHERE user_id = #{userId} ORDER BY is_default DESC, create_time DESC
+    </select>
+
+    <select id="list" parameterType="com.csu.cityuavdtcs.entity.IdentityLibrary" resultMap="BaseResultMap">
+        SELECT * FROM identity_library
+        <where>
+            <if test="userId != null">AND user_id = #{userId}</if>
+            <if test="realName != null and realName != ''">AND real_name LIKE CONCAT('%', #{realName}, '%')</if>
+            <if test="idCard != null and idCard != ''">AND id_card = #{idCard}</if>
+            <if test="phone != null and phone != ''">AND phone = #{phone}</if>
+            <if test="verifyStatus != null and verifyStatus != ''">AND verify_status = #{verifyStatus}</if>
+            <if test="isDefault != null">AND is_default = #{isDefault}</if>
+        </where>
+        ORDER BY is_default DESC, create_time DESC
+    </select>
+
+    <update id="setDefaultIdentity">
+        UPDATE identity_library SET is_default = 1 WHERE id = #{id} AND user_id = #{userId}
+    </update>
+
+    <update id="clearDefaultIdentity">
+        UPDATE identity_library SET is_default = 0 WHERE user_id = #{userId}
+    </update>
+
+</mapper>

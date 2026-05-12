@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.csu.cityuavdtcs.mapper.AirspaceApplicationMapper">
+    <resultMap id="BaseResultMap" type="com.csu.cityuavdtcs.entity.AirspaceApplication">
+        <id column="id" property="id"/>
+        <result column="application_no" property="applicationNo"/>
+        <result column="applicant_id" property="applicantId"/>
+        <result column="airspace_id" property="airspaceId"/>
+        <result column="route_id" property="routeId"/>
+        <result column="altitude_layer" property="altitudeLayer"/>
+        <result column="start_time" property="startTime"/>
+        <result column="end_time" property="endTime"/>
+        <result column="purpose" property="purpose"/>
+        <result column="route_points" property="routePoints"/>
+        <result column="province" property="province"/>
+        <result column="status" property="status"/>
+        <result column="approver_id" property="approverId"/>
+        <result column="approve_time" property="approveTime"/>
+        <result column="approve_remark" property="approveRemark"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, application_no, applicant_id, airspace_id, route_id, altitude_layer, start_time, end_time, purpose,
+        route_points, province, status, approver_id, approve_time, approve_remark, create_time, update_time
+    </sql>
+
+    <insert id="insert" parameterType="com.csu.cityuavdtcs.entity.AirspaceApplication" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO airspace_application (application_no, applicant_id, airspace_id, route_id, altitude_layer, start_time, end_time, purpose, route_points, province, status)
+        VALUES (#{applicationNo}, #{applicantId}, #{airspaceId}, #{routeId}, #{altitudeLayer}, #{startTime}, #{endTime}, #{purpose}, #{routePoints}, #{province}, #{status})
+    </insert>
+
+    <update id="updateById" parameterType="com.csu.cityuavdtcs.entity.AirspaceApplication">
+        UPDATE airspace_application
+        <set>
+            <if test="airspaceId != null">airspace_id = #{airspaceId},</if>
+            <if test="routeId != null">route_id = #{routeId},</if>
+            <if test="altitudeLayer != null">altitude_layer = #{altitudeLayer},</if>
+            <if test="startTime != null">start_time = #{startTime},</if>
+            <if test="endTime != null">end_time = #{endTime},</if>
+            <if test="purpose != null">purpose = #{purpose},</if>
+            <if test="routePoints != null">route_points = #{routePoints},</if>
+            <if test="province != null">province = #{province},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById" parameterType="long">
+        DELETE FROM airspace_application WHERE id = #{id}
+    </delete>
+
+    <select id="selectById" parameterType="long" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM airspace_application WHERE id = #{id}
+    </select>
+
+    <select id="selectByApplicantId" parameterType="long" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM airspace_application WHERE applicant_id = #{applicantId} ORDER BY create_time DESC
+    </select>
+
+    <select id="selectByStatus" parameterType="string" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM airspace_application WHERE status = #{status} ORDER BY create_time DESC
+    </select>
+
+    <select id="selectList" parameterType="com.csu.cityuavdtcs.entity.AirspaceApplication" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM airspace_application
+        <where>
+            <if test="applicantId != null">AND applicant_id = #{applicantId}</if>
+            <if test="status != null and status != ''">AND status = #{status}</if>
+        </where>
+        ORDER BY create_time DESC
+    </select>
+
+    <update id="updateStatusById">
+        UPDATE airspace_application SET status = #{status} WHERE id = #{id}
+    </update>
+
+    <update id="approveApplication">
+        UPDATE airspace_application SET status = #{status}, approver_id = #{approverId}, approve_time = NOW(), approve_remark = #{remark} WHERE id = #{id}
+    </update>
+
+    <select id="countByQuery" resultType="long">
+        SELECT COUNT(1) FROM airspace_application
+        <where>
+            <if test="applicantId != null">AND applicant_id = #{applicantId}</if>
+            <if test="status != null and status != ''">AND status = #{status}</if>
+        </where>
+    </select>
+
+    <select id="selectPageByQuery" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM airspace_application
+        <where>
+            <if test="applicantId != null">AND applicant_id = #{applicantId}</if>
+            <if test="status != null and status != ''">AND status = #{status}</if>
+        </where>
+        ORDER BY create_time DESC
+        LIMIT #{offset}, #{size}
+    </select>
+</mapper>

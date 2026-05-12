@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.csu.cityuavdtcs.mapper.SysUserMapper">
+    <resultMap id="BaseResultMap" type="com.csu.cityuavdtcs.entity.SysUser">
+        <id column="id" property="id"/>
+        <result column="username" property="username"/>
+        <result column="password" property="password"/>
+        <result column="real_name" property="realName"/>
+        <result column="email" property="email"/>
+        <result column="phone" property="phone"/>
+        <result column="id_card" property="idCard"/>
+        <result column="id_card_verified" property="idCardVerified"/>
+        <result column="id_card_front_img" property="idCardFrontImg"/>
+        <result column="id_card_back_img" property="idCardBackImg"/>
+        <result column="user_type" property="userType"/>
+        <result column="province" property="province"/>
+        <result column="company_name" property="companyName"/>
+        <result column="credit_code" property="creditCode"/>
+        <result column="address" property="address"/>
+        <result column="legal_person" property="legalPerson"/>
+        <result column="business_license" property="businessLicense"/>
+        <result column="employee_id" property="employeeId"/>
+        <result column="enterprise_verified" property="enterpriseVerified"/>
+        <result column="enterprise_verify_remark" property="enterpriseVerifyRemark"/>
+        <result column="status" property="status"/>
+        <result column="avatar" property="avatar"/>
+        <result column="no_fly_until" property="noFlyUntil"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, username, password, real_name, email, phone, id_card, id_card_verified, id_card_front_img, id_card_back_img, user_type, province, company_name, credit_code, address, legal_person, business_license, employee_id, enterprise_verified, enterprise_verify_remark, status, avatar, no_fly_until, create_time, update_time
+    </sql>
+
+    <insert id="insert" parameterType="com.csu.cityuavdtcs.entity.SysUser" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sys_user (username, password, real_name, email, phone, user_type, province, company_name, status, avatar)
+        VALUES (#{username}, #{password}, #{realName}, #{email}, #{phone}, #{userType}, #{province}, #{companyName}, #{status}, #{avatar})
+    </insert>
+
+    <update id="updateById" parameterType="com.csu.cityuavdtcs.entity.SysUser">
+        UPDATE sys_user
+        <set>
+            <if test="username != null">username = #{username},</if>
+            <if test="realName != null">real_name = #{realName},</if>
+            <if test="email != null">email = #{email},</if>
+            <if test="phone != null">phone = #{phone},</if>
+            <if test="province != null">province = #{province},</if>
+            <if test="idCard != null">id_card = #{idCard},</if>
+            <if test="idCardVerified != null">id_card_verified = #{idCardVerified},</if>
+            <if test="idCardFrontImg != null">id_card_front_img = #{idCardFrontImg},</if>
+            <if test="idCardBackImg != null">id_card_back_img = #{idCardBackImg},</if>
+            <if test="companyName != null">company_name = #{companyName},</if>
+            <if test="creditCode != null">credit_code = #{creditCode},</if>
+            <if test="address != null">address = #{address},</if>
+            <if test="legalPerson != null">legal_person = #{legalPerson},</if>
+            <if test="businessLicense != null">business_license = #{businessLicense},</if>
+            <if test="employeeId != null">employee_id = #{employeeId},</if>
+            <if test="enterpriseVerified != null">enterprise_verified = #{enterpriseVerified},</if>
+            <if test="enterpriseVerifyRemark != null">enterprise_verify_remark = #{enterpriseVerifyRemark},</if>
+            <if test="avatar != null">avatar = #{avatar},</if>
+            <if test="noFlyUntil != null">no_fly_until = #{noFlyUntil},</if>
+            <if test="status != null">status = #{status},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById" parameterType="long">
+        DELETE FROM sys_user WHERE id = #{id}
+    </delete>
+
+    <select id="selectById" parameterType="long" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM sys_user WHERE id = #{id}
+    </select>
+
+    <select id="selectByUsername" parameterType="string" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM sys_user WHERE username = #{username}
+    </select>
+
+    <select id="selectList" parameterType="com.csu.cityuavdtcs.entity.SysUser" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM sys_user
+        <where>
+            <if test="userType != null">AND user_type = #{userType}</if>
+            <if test="status != null">AND status = #{status}</if>
+            <if test="realName != null and realName != ''">AND real_name LIKE CONCAT('%', #{realName}, '%')</if>
+        </where>
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="selectByUserType" parameterType="int" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM sys_user WHERE user_type = #{userType}
+    </select>
+
+    <select id="countByQuery" resultType="long">
+        SELECT COUNT(1) FROM sys_user
+        <where>
+            <if test="userType != null">AND user_type = #{userType}</if>
+            <if test="keyword != null and keyword != ''">
+                AND (
+                    username LIKE CONCAT('%', #{keyword}, '%')
+                    OR real_name LIKE CONCAT('%', #{keyword}, '%')
+                    OR phone LIKE CONCAT('%', #{keyword}, '%')
+                    OR email LIKE CONCAT('%', #{keyword}, '%')
+                )
+            </if>
+        </where>
+    </select>
+
+    <select id="selectPageByQuery" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM sys_user
+        <where>
+            <if test="userType != null">AND user_type = #{userType}</if>
+            <if test="keyword != null and keyword != ''">
+                AND (
+                    username LIKE CONCAT('%', #{keyword}, '%')
+                    OR real_name LIKE CONCAT('%', #{keyword}, '%')
+                    OR phone LIKE CONCAT('%', #{keyword}, '%')
+                    OR email LIKE CONCAT('%', #{keyword}, '%')
+                )
+            </if>
+        </where>
+        ORDER BY create_time DESC
+        LIMIT #{offset}, #{size}
+    </select>
+
+    <select id="selectAllUserIds" resultType="long">
+        SELECT id FROM sys_user WHERE status = 1
+    </select>
+
+    <select id="searchByKeywordWithAircraft" resultMap="BaseResultMap">
+        SELECT DISTINCT u.id, u.username, u.real_name, u.email, u.phone, u.user_type, u.status, u.avatar, u.create_time
+        FROM sys_user u
+        LEFT JOIN uav_aircraft a ON a.owner_id = u.id
+        <where>
+            u.user_type IN (1, 2) AND u.status = 1
+            <if test="keyword != null and keyword != ''">
+                AND (
+                    u.username LIKE CONCAT('%', #{keyword}, '%')
+                    OR u.real_name LIKE CONCAT('%', #{keyword}, '%')
+                    OR u.phone LIKE CONCAT('%', #{keyword}, '%')
+                    OR a.aircraft_no LIKE CONCAT('%', #{keyword}, '%')
+                )
+            </if>
+        </where>
+        ORDER BY u.create_time DESC
+        LIMIT 50
+    </select>
+</mapper>

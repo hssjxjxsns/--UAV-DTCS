@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.csu.cityuavdtcs.mapper.LandingPointMapper">
+    <resultMap id="BaseResultMap" type="com.csu.cityuavdtcs.entity.LandingPoint">
+        <id column="id" property="id"/>
+        <result column="point_name" property="pointName"/>
+        <result column="point_type" property="pointType"/>
+        <result column="latitude" property="latitude"/>
+        <result column="longitude" property="longitude"/>
+        <result column="altitude" property="altitude"/>
+        <result column="address" property="address"/>
+        <result column="province" property="province"/>
+        <result column="capacity" property="capacity"/>
+        <result column="operator_id" property="operatorId"/>
+        <result column="status" property="status"/>
+        <result column="source_type" property="sourceType"/>
+        <result column="approval_status" property="approvalStatus"/>
+        <result column="approver_id" property="approverId"/>
+        <result column="approve_time" property="approveTime"/>
+        <result column="approve_remark" property="approveRemark"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, point_name, point_type, latitude, longitude, altitude, address, province, capacity, operator_id, status, source_type, approval_status, approver_id, approve_time, approve_remark
+    </sql>
+
+    <insert id="insert" parameterType="com.csu.cityuavdtcs.entity.LandingPoint" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO landing_point (point_name, point_type, latitude, longitude, altitude, address, province, capacity, operator_id, status, source_type, approval_status)
+        VALUES (#{pointName}, #{pointType}, #{latitude}, #{longitude}, #{altitude}, #{address}, #{province}, #{capacity}, #{operatorId}, #{status}, #{sourceType}, #{approvalStatus})
+    </insert>
+
+    <update id="updateById" parameterType="com.csu.cityuavdtcs.entity.LandingPoint">
+        UPDATE landing_point
+        <set>
+            <if test="pointName != null">point_name = #{pointName},</if>
+            <if test="pointType != null">point_type = #{pointType},</if>
+            <if test="latitude != null">latitude = #{latitude},</if>
+            <if test="longitude != null">longitude = #{longitude},</if>
+            <if test="altitude != null">altitude = #{altitude},</if>
+            <if test="address != null">address = #{address},</if>
+            <if test="province != null">province = #{province},</if>
+            <if test="capacity != null">capacity = #{capacity},</if>
+            <if test="operatorId != null">operator_id = #{operatorId},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="sourceType != null">source_type = #{sourceType},</if>
+            <if test="approvalStatus != null">approval_status = #{approvalStatus},</if>
+            <if test="approverId != null">approver_id = #{approverId},</if>
+            <if test="approveTime != null">approve_time = #{approveTime},</if>
+            <if test="approveRemark != null">approve_remark = #{approveRemark},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById" parameterType="long">
+        DELETE FROM landing_point WHERE id = #{id}
+    </delete>
+
+    <select id="selectById" parameterType="long" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM landing_point WHERE id = #{id}
+    </select>
+
+    <select id="selectByOperatorId" parameterType="long" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM landing_point WHERE operator_id = #{operatorId}
+    </select>
+
+    <select id="selectList" parameterType="com.csu.cityuavdtcs.entity.LandingPoint" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM landing_point
+        <where>
+            <if test="operatorId != null">AND operator_id = #{operatorId}</if>
+            <if test="pointType != null and pointType != ''">AND point_type = #{pointType}</if>
+            <if test="status != null">AND status = #{status}</if>
+        </where>
+    </select>
+
+    <select id="selectEnabled" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM landing_point WHERE status = 1
+    </select>
+
+    <select id="selectPending" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM landing_point
+        WHERE approval_status = 'PENDING'
+    </select>
+
+    <select id="selectByKeyword" parameterType="com.csu.cityuavdtcs.entity.LandingPoint" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM landing_point
+        <where>
+            <if test="(pointName != null and pointName != '') or (address != null and address != '')">
+                <choose>
+                    <when test="(pointName != null and pointName != '') and (address != null and address != '')">
+                        (point_name LIKE CONCAT('%', #{pointName}, '%') OR address LIKE CONCAT('%', #{address}, '%'))
+                    </when>
+                    <when test="pointName != null and pointName != ''">
+                        point_name LIKE CONCAT('%', #{pointName}, '%')
+                    </when>
+                    <otherwise>
+                        address LIKE CONCAT('%', #{address}, '%')
+                    </otherwise>
+                </choose>
+            </if>
+            <if test="operatorId != null">
+                AND operator_id = #{operatorId}
+            </if>
+            <if test="pointType != null and pointType != ''">
+                AND point_type = #{pointType}
+            </if>
+            <if test="status != null">
+                AND status = #{status}
+            </if>
+            <if test="sourceType != null and sourceType != ''">
+                AND source_type = #{sourceType}
+            </if>
+            <if test="approvalStatus != null and approvalStatus != ''">
+                AND approval_status = #{approvalStatus}
+            </if>
+        </where>
+    </select>
+</mapper>

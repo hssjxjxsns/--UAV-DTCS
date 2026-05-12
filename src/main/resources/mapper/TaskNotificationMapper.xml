@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.csu.cityuavdtcs.mapper.TaskNotificationMapper">
+    <resultMap id="BaseResultMap" type="com.csu.cityuavdtcs.entity.TaskNotification">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="notification_type" property="notificationType"/>
+        <result column="title" property="title"/>
+        <result column="content" property="content"/>
+        <result column="related_id" property="relatedId"/>
+        <result column="is_read" property="isRead"/>
+        <result column="read_time" property="readTime"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, user_id, notification_type, title, content, related_id, is_read, read_time, create_time
+    </sql>
+
+    <insert id="insert" parameterType="com.csu.cityuavdtcs.entity.TaskNotification" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO task_notification (user_id, notification_type, title, content, related_id, is_read)
+        VALUES (#{userId}, #{notificationType}, #{title}, #{content}, #{relatedId}, #{isRead})
+    </insert>
+
+    <update id="updateById" parameterType="com.csu.cityuavdtcs.entity.TaskNotification">
+        UPDATE task_notification
+        <set>
+            <if test="isRead != null">is_read = #{isRead},</if>
+            <if test="readTime != null">read_time = #{readTime},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById" parameterType="long">
+        DELETE FROM task_notification WHERE id = #{id}
+    </delete>
+
+    <select id="selectById" parameterType="long" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM task_notification WHERE id = #{id}
+    </select>
+
+    <select id="selectByUserId" parameterType="long" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM task_notification WHERE user_id = #{userId} ORDER BY create_time DESC
+    </select>
+
+    <select id="selectUnreadByUserId" parameterType="long" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM task_notification WHERE user_id = #{userId} AND is_read = 0 ORDER BY create_time DESC
+    </select>
+
+    <select id="countByUserId" resultType="long">
+        SELECT COUNT(1) FROM task_notification
+        <where>
+            user_id = #{userId}
+            <if test="type != null and type != ''">
+                AND notification_type = #{type}
+            </if>
+            <if test="readStatus != null and readStatus != '' and readStatus != 'ALL'">
+                <choose>
+                    <when test="readStatus == 'UNREAD'">AND is_read = 0</when>
+                    <when test="readStatus == 'READ'">AND is_read = 1</when>
+                </choose>
+            </if>
+            <if test="keyword != null and keyword != ''">
+                AND (
+                    title LIKE CONCAT('%', #{keyword}, '%')
+                    OR content LIKE CONCAT('%', #{keyword}, '%')
+                )
+            </if>
+        </where>
+    </select>
+
+    <select id="selectByUserIdPage" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM task_notification
+        <where>
+            user_id = #{userId}
+            <if test="type != null and type != ''">
+                AND notification_type = #{type}
+            </if>
+            <if test="readStatus != null and readStatus != '' and readStatus != 'ALL'">
+                <choose>
+                    <when test="readStatus == 'UNREAD'">AND is_read = 0</when>
+                    <when test="readStatus == 'READ'">AND is_read = 1</when>
+                </choose>
+            </if>
+            <if test="keyword != null and keyword != ''">
+                AND (
+                    title LIKE CONCAT('%', #{keyword}, '%')
+                    OR content LIKE CONCAT('%', #{keyword}, '%')
+                )
+            </if>
+        </where>
+        ORDER BY create_time DESC
+        LIMIT #{offset}, #{size}
+    </select>
+
+    <update id="markAsRead">
+        UPDATE task_notification SET is_read = 1, read_time = NOW() WHERE id = #{id}
+    </update>
+
+    <update id="markAllAsRead">
+        UPDATE task_notification SET is_read = 1, read_time = NOW() WHERE user_id = #{userId} AND is_read = 0
+    </update>
+</mapper>

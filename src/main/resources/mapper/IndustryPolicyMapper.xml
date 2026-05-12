@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.csu.cityuavdtcs.mapper.IndustryPolicyMapper">
+    <resultMap id="BaseResultMap" type="com.csu.cityuavdtcs.entity.IndustryPolicy">
+        <id column="id" property="id"/>
+        <result column="title" property="title"/>
+        <result column="policy_type" property="policyType"/>
+        <result column="policy_number" property="policyNumber"/>
+        <result column="publish_date" property="publishDate"/>
+        <result column="effective_date" property="effectiveDate"/>
+        <result column="expiry_date" property="expiryDate"/>
+        <result column="issuing_authority" property="issuingAuthority"/>
+        <result column="summary" property="summary"/>
+        <result column="cover_image" property="coverImage"/>
+        <result column="content" property="content"/>
+        <result column="attachments" property="attachments"/>
+        <result column="keywords" property="keywords"/>
+        <result column="view_count" property="viewCount"/>
+        <result column="is_published" property="isPublished"/>
+        <result column="is_top" property="isTop"/>
+        <result column="published_by" property="publishedBy"/>
+        <result column="published_time" property="publishedTime"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, title, policy_type, policy_number, publish_date, effective_date, expiry_date, issuing_authority,
+        summary, cover_image, content, attachments, keywords, view_count, is_published, is_top, published_by, published_time,
+        status, create_time, update_time
+    </sql>
+
+    <insert id="insert" parameterType="com.csu.cityuavdtcs.entity.IndustryPolicy" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO industry_policy (title, policy_type, policy_number, publish_date, effective_date, expiry_date,
+                      issuing_authority, summary, cover_image, content, attachments, keywords, view_count,
+                                  is_published, is_top, published_by, published_time, status)
+        VALUES (#{title}, #{policyType}, #{policyNumber}, #{publishDate}, #{effectiveDate}, #{expiryDate},
+            #{issuingAuthority}, #{summary}, #{coverImage}, #{content}, #{attachments}, #{keywords}, #{viewCount},
+            #{isPublished}, #{isTop}, #{publishedBy}, #{publishedTime}, #{status})
+    </insert>
+
+    <update id="updateById" parameterType="com.csu.cityuavdtcs.entity.IndustryPolicy">
+        UPDATE industry_policy
+        <set>
+            <if test="title != null">title = #{title},</if>
+            <if test="policyType != null">policy_type = #{policyType},</if>
+            <if test="policyNumber != null">policy_number = #{policyNumber},</if>
+            <if test="publishDate != null">publish_date = #{publishDate},</if>
+            <if test="effectiveDate != null">effective_date = #{effectiveDate},</if>
+            <if test="expiryDate != null">expiry_date = #{expiryDate},</if>
+            <if test="issuingAuthority != null">issuing_authority = #{issuingAuthority},</if>
+            <if test="summary != null">summary = #{summary},</if>
+            <if test="coverImage != null">cover_image = #{coverImage},</if>
+            <if test="content != null">content = #{content},</if>
+            <if test="attachments != null">attachments = #{attachments},</if>
+            <if test="keywords != null">keywords = #{keywords},</if>
+            <if test="isPublished != null">is_published = #{isPublished},</if>
+            <if test="isTop != null">is_top = #{isTop},</if>
+            <if test="publishedBy != null">published_by = #{publishedBy},</if>
+            <if test="publishedTime != null">published_time = #{publishedTime},</if>
+            <if test="status != null">status = #{status},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById" parameterType="long">
+        DELETE FROM industry_policy WHERE id = #{id}
+    </delete>
+
+    <select id="selectById" parameterType="long" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM industry_policy WHERE id = #{id}
+    </select>
+
+    <select id="selectList" parameterType="com.csu.cityuavdtcs.entity.IndustryPolicy" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM industry_policy
+        <where>
+            <if test="policyType != null and policyType != ''">AND policy_type = #{policyType}</if>
+            <if test="status != null">AND status = #{status}</if>
+            <if test="isPublished != null">AND is_published = #{isPublished}</if>
+        </where>
+        ORDER BY is_top DESC, publish_date DESC
+    </select>
+
+    <select id="selectPublished" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM industry_policy
+        WHERE is_published = 1 AND status = 1
+        ORDER BY is_top DESC, publish_date DESC
+    </select>
+
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM industry_policy ORDER BY is_top DESC, publish_date DESC
+    </select>
+
+    <select id="countPublished" resultType="long">
+        SELECT COUNT(1) FROM industry_policy
+        <where>
+            is_published = 1 AND status = 1
+            <if test="policyType != null and policyType != ''">AND policy_type = #{policyType}</if>
+            <if test="keyword != null and keyword != ''">
+                AND (
+                    title LIKE CONCAT('%', #{keyword}, '%')
+                    OR summary LIKE CONCAT('%', #{keyword}, '%')
+                    OR content LIKE CONCAT('%', #{keyword}, '%')
+                    OR issuing_authority LIKE CONCAT('%', #{keyword}, '%')
+                    OR policy_number LIKE CONCAT('%', #{keyword}, '%')
+                )
+            </if>
+        </where>
+    </select>
+
+    <select id="selectPublishedPage" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM industry_policy
+        <where>
+            is_published = 1 AND status = 1
+            <if test="policyType != null and policyType != ''">AND policy_type = #{policyType}</if>
+            <if test="keyword != null and keyword != ''">
+                AND (
+                    title LIKE CONCAT('%', #{keyword}, '%')
+                    OR summary LIKE CONCAT('%', #{keyword}, '%')
+                    OR content LIKE CONCAT('%', #{keyword}, '%')
+                    OR issuing_authority LIKE CONCAT('%', #{keyword}, '%')
+                    OR policy_number LIKE CONCAT('%', #{keyword}, '%')
+                )
+            </if>
+        </where>
+        ORDER BY is_top DESC, publish_date DESC
+        LIMIT #{offset}, #{size}
+    </select>
+
+    <update id="incrementViewCount">
+        UPDATE industry_policy SET view_count = view_count + 1 WHERE id = #{id}
+    </update>
+</mapper>

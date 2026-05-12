@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.csu.cityuavdtcs.mapper.UserNotificationReadMapper">
+    <resultMap id="BaseResultMap" type="com.csu.cityuavdtcs.entity.UserNotificationRead">
+        <id column="id" property="id"/>
+        <result column="notification_id" property="notificationId"/>
+        <result column="user_id" property="userId"/>
+        <result column="is_read" property="isRead"/>
+        <result column="read_time" property="readTime"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, notification_id, user_id, is_read, read_time, create_time
+    </sql>
+
+    <insert id="insert" parameterType="com.csu.cityuavdtcs.entity.UserNotificationRead" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO user_notification_read (notification_id, user_id, is_read, read_time)
+        VALUES (#{notificationId}, #{userId}, #{isRead}, #{readTime})
+    </insert>
+
+    <update id="updateReadStatus">
+        UPDATE user_notification_read
+        SET is_read = 1, read_time = NOW()
+        WHERE notification_id = #{notificationId} AND user_id = #{userId}
+    </update>
+
+    <select id="selectByUserAndNotification" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM user_notification_read
+        WHERE user_id = #{userId} AND notification_id = #{notificationId}
+    </select>
+
+    <select id="selectUnreadByUserId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM user_notification_read
+        WHERE user_id = #{userId} AND is_read = 0
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="selectByUserId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM user_notification_read
+        WHERE user_id = #{userId}
+        ORDER BY create_time DESC
+    </select>
+
+    <delete id="deleteByNotificationId" parameterType="long">
+        DELETE FROM user_notification_read WHERE notification_id = #{notificationId}
+    </delete>
+</mapper>

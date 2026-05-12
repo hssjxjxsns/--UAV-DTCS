@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.csu.cityuavdtcs.mapper.SysOperationLogMapper">
+    <resultMap id="BaseResultMap" type="com.csu.cityuavdtcs.entity.SysOperationLog">
+        <id column="id" property="id" />
+        <result column="user_id" property="userId" />
+        <result column="username" property="username" />
+        <result column="action" property="action" />
+        <result column="module" property="module" />
+        <result column="description" property="description" />
+        <result column="target_id" property="targetId" />
+        <result column="target_type" property="targetType" />
+        <result column="create_time" property="createTime" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, user_id, username, action, module, description, target_id, target_type, create_time
+    </sql>
+
+    <insert id="insert" parameterType="com.csu.cityuavdtcs.entity.SysOperationLog" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sys_operation_log (
+            user_id, username, action, module, description, target_id, target_type, create_time
+        ) VALUES (
+            #{userId}, #{username}, #{action}, #{module}, #{description}, #{targetId}, #{targetType}, #{createTime}
+        )
+    </insert>
+
+    <select id="selectList" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" />
+        FROM sys_operation_log
+        <where>
+            <if test="userId != null">AND user_id = #{userId}</if>
+            <if test="module != null and module != ''">AND module = #{module}</if>
+            <if test="action != null and action != ''">AND action = #{action}</if>
+        </where>
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="selectRecentLogs" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" />
+        FROM sys_operation_log
+        <where>
+            <if test="userId != null">AND user_id = #{userId}</if>
+        </where>
+        ORDER BY create_time DESC
+        LIMIT #{limit}
+    </select>
+
+    <select id="selectPage" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" />
+        FROM sys_operation_log
+        <where>
+            <if test="userId != null">AND user_id = #{userId}</if>
+            <if test="action != null and action != ''">AND action = #{action}</if>
+            <if test="module != null and module != ''">AND module = #{module}</if>
+            <if test="keyword != null and keyword != ''">
+                AND description LIKE CONCAT('%', #{keyword}, '%')
+            </if>
+        </where>
+        ORDER BY create_time DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="countLogs" resultType="int">
+        SELECT COUNT(*)
+        FROM sys_operation_log
+        <where>
+            <if test="userId != null">AND user_id = #{userId}</if>
+            <if test="action != null and action != ''">AND action = #{action}</if>
+            <if test="module != null and module != ''">AND module = #{module}</if>
+            <if test="keyword != null and keyword != ''">
+                AND description LIKE CONCAT('%', #{keyword}, '%')
+            </if>
+        </where>
+    </select>
+</mapper>

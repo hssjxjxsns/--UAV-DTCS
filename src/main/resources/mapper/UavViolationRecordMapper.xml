@@ -1,0 +1,243 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.csu.cityuavdtcs.mapper.UavViolationRecordMapper">
+    
+    <resultMap id="BaseResultMap" type="com.csu.cityuavdtcs.entity.UavViolationRecord">
+        <id column="id" property="id"/>
+        <result column="aircraft_id" property="aircraftId"/>
+        <result column="aircraft_no" property="aircraftNo"/>
+        <result column="aircraft_name" property="aircraftName"/>
+        <result column="task_id" property="taskId"/>
+        <result column="violation_type" property="violationType"/>
+        <result column="severity" property="severity"/>
+        <result column="description" property="description"/>
+        <result column="location_lat" property="locationLat"/>
+        <result column="location_lng" property="locationLng"/>
+        <result column="altitude" property="altitude"/>
+        <result column="expected_value" property="expectedValue"/>
+        <result column="actual_value" property="actualValue"/>
+        <result column="deviation_value" property="deviationValue"/>
+        <result column="violation_time" property="violationTime"/>
+        <result column="status" property="status"/>
+        <result column="handler_id" property="handlerId"/>
+        <result column="handle_time" property="handleTime"/>
+        <result column="handle_remark" property="handleRemark"/>
+        <result column="province" property="province"/>
+        <result column="real_route_points" property="realRoutePoints"/>
+        <result column="is_processed" property="isProcessed"/>
+        <result column="is_black_fly" property="isBlackFly"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, aircraft_id, aircraft_no, aircraft_name, task_id, violation_type, severity,
+        description, location_lat, location_lng, altitude, expected_value, actual_value,
+        deviation_value, violation_time, status, handler_id, handle_time, handle_remark,
+        province, real_route_points, is_processed, is_black_fly, create_time, update_time
+    </sql>
+
+    <insert id="insert" parameterType="com.csu.cityuavdtcs.entity.UavViolationRecord" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO uav_violation_record (
+            aircraft_id, aircraft_no, aircraft_name, task_id, violation_type, severity,
+            description, location_lat, location_lng, altitude, expected_value, actual_value,
+            deviation_value, violation_time, status, province, real_route_points, is_processed, is_black_fly
+        ) VALUES (
+            #{aircraftId}, #{aircraftNo}, #{aircraftName}, #{taskId}, #{violationType}, #{severity},
+            #{description}, #{locationLat}, #{locationLng}, #{altitude}, #{expectedValue}, #{actualValue},
+            #{deviationValue}, #{violationTime}, #{status}, #{province}, #{realRoutePoints}, 
+            COALESCE(#{isProcessed}, 0), COALESCE(#{isBlackFly}, 0)
+        )
+    </insert>
+
+    <update id="updateById" parameterType="com.csu.cityuavdtcs.entity.UavViolationRecord">
+        UPDATE uav_violation_record
+        <set>
+            <if test="status != null">status = #{status},</if>
+            <if test="handlerId != null">handler_id = #{handlerId},</if>
+            <if test="handleTime != null">handle_time = #{handleTime},</if>
+            <if test="handleRemark != null">handle_remark = #{handleRemark},</if>
+            <if test="isProcessed != null">is_processed = #{isProcessed},</if>
+            <if test="isBlackFly != null">is_black_fly = #{isBlackFly},</if>
+            update_time = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById" parameterType="long">
+        DELETE FROM uav_violation_record WHERE id = #{id}
+    </delete>
+
+    <select id="selectById" parameterType="long" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM uav_violation_record WHERE id = #{id}
+    </select>
+
+    <select id="selectList" parameterType="com.csu.cityuavdtcs.entity.UavViolationRecord" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM uav_violation_record
+        <where>
+            <if test="aircraftId != null">AND aircraft_id = #{aircraftId}</if>
+            <if test="aircraftNo != null and aircraftNo != ''">AND aircraft_no = #{aircraftNo}</if>
+            <if test="aircraftName != null and aircraftName != ''">AND aircraft_name = #{aircraftName}</if>
+            <if test="violationType != null and violationType != ''">AND violation_type = #{violationType}</if>
+            <if test="severity != null and severity != ''">AND severity = #{severity}</if>
+            <if test="status != null and status != ''">AND status = #{status}</if>
+            <if test="province != null and province != ''">AND province = #{province}</if>
+        </where>
+        ORDER BY violation_time DESC
+    </select>
+
+    <select id="countByTimeRange" resultType="long">
+        SELECT COUNT(1) FROM uav_violation_record
+        WHERE violation_time &gt;= #{startTime}
+          AND violation_time &lt;= #{endTime}
+        <if test="province != null and province != ''">
+            AND province = #{province}
+        </if>
+    </select>
+
+    <select id="countPending" resultType="long">
+        SELECT COUNT(1) FROM uav_violation_record
+        WHERE status = 'PENDING' AND (is_processed = 0 OR is_processed IS NULL)
+        <if test="province != null and province != ''">
+            AND province = #{province}
+        </if>
+    </select>
+
+    <select id="selectPending" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM uav_violation_record
+        WHERE status = 'PENDING' AND (is_processed = 0 OR is_processed IS NULL)
+        <if test="province != null and province != ''">
+            AND province = #{province}
+        </if>
+        ORDER BY violation_time DESC
+    </select>
+
+    <select id="selectTodayAll" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM uav_violation_record
+        WHERE violation_time &gt;= #{startTime}
+          AND violation_time &lt;= #{endTime}
+        ORDER BY 
+            CASE WHEN is_processed = 0 THEN 0 ELSE 1 END,
+            CASE WHEN handle_time IS NULL THEN 1 ELSE 0 END,
+            handle_time DESC,
+            violation_time DESC
+    </select>
+
+    <!-- 查询监控面板需要的违规记录：所有未处理的 + 今天已处理的，按优先级排序 -->
+    <select id="selectForMonitor" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM uav_violation_record
+        WHERE (is_processed = 0 OR is_processed IS NULL)
+           OR (is_processed = 1 AND violation_time &gt;= #{todayStart} AND violation_time &lt; #{todayEnd})
+        ORDER BY 
+            -- 历史未处理(0) > 今天未处理(1) > 今天已处理(2)
+            CASE 
+                WHEN (is_processed = 0 OR is_processed IS NULL) AND violation_time &lt; #{todayStart} THEN 0
+                WHEN (is_processed = 0 OR is_processed IS NULL) AND violation_time &gt;= #{todayStart} THEN 1
+                ELSE 2
+            END,
+            -- 同优先级内按时间降序
+            violation_time DESC
+    </select>
+
+    <!-- 统计今日发生的违规总数（违规时间在今天） -->
+    <select id="countTodayTotal" resultType="long">
+        SELECT COUNT(1) FROM uav_violation_record
+        WHERE violation_time &gt;= #{todayStart} AND violation_time &lt; #{todayEnd}
+    </select>
+
+    <!-- 统计今日发生且已处理的数量（违规时间在今天且已处理） -->
+    <select id="countTodayProcessed" resultType="long">
+        SELECT COUNT(1) FROM uav_violation_record
+        WHERE violation_time &gt;= #{todayStart} AND violation_time &lt; #{todayEnd}
+          AND is_processed = 1
+    </select>
+
+    <select id="countByViolationType" resultType="map">
+        SELECT violation_type as violationType, COUNT(1) as count
+        FROM uav_violation_record
+        WHERE violation_time &gt;= #{startTime}
+          AND violation_time &lt;= #{endTime}
+        GROUP BY violation_type
+    </select>
+
+    <select id="countByAircraftAndType" resultType="long">
+        SELECT COUNT(1) FROM uav_violation_record
+        WHERE violation_type = #{violationType}
+          AND violation_time &gt;= #{startTime}
+          AND violation_time &lt;= #{endTime}
+          AND (
+              (#{aircraftId} IS NOT NULL AND aircraft_id = #{aircraftId})
+              OR
+              (#{aircraftId} IS NULL AND aircraft_no = #{aircraftNo})
+          )
+    </select>
+
+    <!-- 追加轨迹坐标点（包含高度，格式: [lng,lat,alt]） -->
+    <update id="appendRoutePoint">
+        UPDATE uav_violation_record 
+        SET real_route_points = CASE 
+            WHEN real_route_points IS NULL OR real_route_points = '' THEN #{pointJson}
+            ELSE CONCAT(real_route_points, ',', #{pointJson})
+        END,
+        update_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <!-- 根据飞行器编号和违规类型查询最近的违规记录 -->
+    <select id="selectLatestByAircraftNoAndType" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM uav_violation_record
+        WHERE aircraft_no = #{aircraftNo}
+          AND violation_type = #{violationType}
+          AND violation_time &gt;= #{startTime}
+        ORDER BY violation_time DESC
+        LIMIT 1
+    </select>
+
+    <!-- 更新处理状态 -->
+    <update id="updateProcessedStatus">
+        UPDATE uav_violation_record
+        SET is_processed = #{isProcessed}, 
+            handler_id = #{handlerId},
+            handle_time = NOW(),
+            update_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <!-- 更新黑飞标记 -->
+    <update id="updateBlackFlyStatus">
+        UPDATE uav_violation_record
+        SET is_black_fly = #{isBlackFly},
+            update_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <!-- 统计黑飞数量 -->
+    <select id="countBlackFly" resultType="long">
+        SELECT COUNT(1) FROM uav_violation_record
+        WHERE is_black_fly = 1
+        <if test="province != null and province != ''">
+            AND province = #{province}
+        </if>
+    </select>
+
+    <!-- 判断飞行器是否已被标记为黑飞 -->
+    <select id="countBlackFlyByAircraft" resultType="long">
+        SELECT COUNT(1) FROM uav_violation_record
+        WHERE is_black_fly = 1
+          AND (
+              (#{aircraftId} IS NOT NULL AND aircraft_id = #{aircraftId})
+              OR
+              (#{aircraftId} IS NULL AND #{aircraftNo} IS NOT NULL AND aircraft_no = #{aircraftNo})
+          )
+    </select>
+
+    <!-- 查询黑飞列表 -->
+    <select id="selectBlackFlyList" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM uav_violation_record
+        WHERE is_black_fly = 1
+        <if test="province != null and province != ''">
+            AND province = #{province}
+        </if>
+        ORDER BY violation_time DESC
+    </select>
+</mapper>

@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.csu.cityuavdtcs.mapper.StatisticsDataMapper">
+    <resultMap id="BaseResultMap" type="com.csu.cityuavdtcs.entity.StatisticsData">
+        <id column="id" property="id"/>
+        <result column="stat_date" property="statDate"/>
+        <result column="user_id" property="userId"/>
+        <result column="enterprise_id" property="enterpriseId"/>
+        <result column="task_count" property="taskCount"/>
+        <result column="completed_task_count" property="completedTaskCount"/>
+        <result column="flight_count" property="flightCount"/>
+        <result column="total_flight_time" property="totalFlightTime"/>
+        <result column="total_flight_distance" property="totalFlightDistance"/>
+        <result column="airspace_usage_rate" property="airspaceUsageRate"/>
+        <result column="aircraft_usage_count" property="aircraftUsageCount"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, stat_date, user_id, enterprise_id, task_count, completed_task_count, flight_count,
+        total_flight_time, total_flight_distance, airspace_usage_rate, aircraft_usage_count, create_time
+    </sql>
+
+    <insert id="insert" parameterType="com.csu.cityuavdtcs.entity.StatisticsData" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO statistics_data (stat_date, user_id, enterprise_id, task_count, completed_task_count, flight_count, total_flight_time, total_flight_distance, airspace_usage_rate, aircraft_usage_count)
+        VALUES (#{statDate}, #{userId}, #{enterpriseId}, #{taskCount}, #{completedTaskCount}, #{flightCount}, #{totalFlightTime}, #{totalFlightDistance}, #{airspaceUsageRate}, #{aircraftUsageCount})
+    </insert>
+
+    <update id="updateById" parameterType="com.csu.cityuavdtcs.entity.StatisticsData">
+        UPDATE statistics_data
+        <set>
+            <if test="taskCount != null">task_count = #{taskCount},</if>
+            <if test="completedTaskCount != null">completed_task_count = #{completedTaskCount},</if>
+            <if test="flightCount != null">flight_count = #{flightCount},</if>
+            <if test="totalFlightTime != null">total_flight_time = #{totalFlightTime},</if>
+            <if test="totalFlightDistance != null">total_flight_distance = #{totalFlightDistance},</if>
+            <if test="airspaceUsageRate != null">airspace_usage_rate = #{airspaceUsageRate},</if>
+            <if test="aircraftUsageCount != null">aircraft_usage_count = #{aircraftUsageCount},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <select id="selectById" parameterType="long" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM statistics_data WHERE id = #{id}
+    </select>
+
+    <select id="selectByDateAndUser" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM statistics_data WHERE stat_date = #{date} AND user_id = #{userId}
+    </select>
+
+    <select id="selectByDateAndEnterprise" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM statistics_data WHERE stat_date = #{date} AND enterprise_id = #{enterpriseId}
+    </select>
+
+    <select id="selectByUserId" parameterType="long" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM statistics_data WHERE user_id = #{userId} ORDER BY stat_date DESC
+    </select>
+
+    <select id="selectByEnterpriseId" parameterType="long" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM statistics_data WHERE enterprise_id = #{enterpriseId} ORDER BY stat_date DESC
+    </select>
+
+    <select id="selectByDateRange" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM statistics_data
+        WHERE stat_date BETWEEN #{startDate} AND #{endDate}
+        ORDER BY stat_date DESC
+    </select>
+</mapper>

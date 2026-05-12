@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.csu.cityuavdtcs.mapper.UavAutoWarningMapper">
+
+    <resultMap id="BaseResultMap" type="com.csu.cityuavdtcs.entity.UavAutoWarning">
+        <id column="id" property="id"/>
+        <result column="aircraft_id" property="aircraftId"/>
+        <result column="aircraft_no" property="aircraftNo"/>
+        <result column="aircraft_name" property="aircraftName"/>
+        <result column="warning_type" property="warningType"/>
+        <result column="warning_level" property="warningLevel"/>
+        <result column="warning_title" property="warningTitle"/>
+        <result column="warning_content" property="warningContent"/>
+        <result column="location_lat" property="locationLat"/>
+        <result column="location_lng" property="locationLng"/>
+        <result column="altitude" property="altitude"/>
+        <result column="related_id" property="relatedId"/>
+        <result column="related_info" property="relatedInfo"/>
+        <result column="status" property="status"/>
+        <result column="handler_id" property="handlerId"/>
+        <result column="handle_time" property="handleTime"/>
+        <result column="handle_remark" property="handleRemark"/>
+        <result column="province" property="province"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, aircraft_id, aircraft_no, aircraft_name, warning_type, warning_level, warning_title, warning_content,
+        location_lat, location_lng, altitude, related_id, related_info, status, handler_id, handle_time, handle_remark,
+        province, create_time, update_time
+    </sql>
+
+    <insert id="insert" parameterType="com.csu.cityuavdtcs.entity.UavAutoWarning" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO uav_auto_warning (
+            aircraft_id, aircraft_no, aircraft_name, warning_type, warning_level, warning_title, warning_content,
+            location_lat, location_lng, altitude, related_id, related_info, status, province
+        ) VALUES (
+            #{aircraftId}, #{aircraftNo}, #{aircraftName}, #{warningType}, #{warningLevel}, #{warningTitle}, #{warningContent},
+            #{locationLat}, #{locationLng}, #{altitude}, #{relatedId}, #{relatedInfo}, #{status}, #{province}
+        )
+    </insert>
+
+    <update id="updateById" parameterType="com.csu.cityuavdtcs.entity.UavAutoWarning">
+        UPDATE uav_auto_warning
+        <set>
+            <if test="warningLevel != null">warning_level = #{warningLevel},</if>
+            <if test="warningContent != null">warning_content = #{warningContent},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="handlerId != null">handler_id = #{handlerId},</if>
+            <if test="handleTime != null">handle_time = #{handleTime},</if>
+            <if test="handleRemark != null">handle_remark = #{handleRemark},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM uav_auto_warning WHERE id = #{id}
+    </delete>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM uav_auto_warning WHERE id = #{id}
+    </select>
+
+    <select id="selectActiveList" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM uav_auto_warning 
+        WHERE UPPER(status) = 'ACTIVE' 
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="selectByStatus" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM uav_auto_warning 
+        WHERE status = #{status}
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="selectByAircraftId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM uav_auto_warning 
+        WHERE aircraft_id = #{aircraftId}
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="selectByWarningType" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM uav_auto_warning 
+        WHERE warning_type = #{warningType} AND UPPER(status) = 'ACTIVE'
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="selectLatestActiveByAircraftAndType" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM uav_auto_warning 
+        WHERE warning_type = #{warningType}
+          AND (aircraft_id = #{aircraftId} OR aircraft_no = #{aircraftNo})
+          AND UPPER(status) = 'ACTIVE'
+          AND create_time >= #{sinceTime}
+        ORDER BY create_time DESC
+        LIMIT 1
+    </select>
+
+    <update id="updateStatus">
+        UPDATE uav_auto_warning 
+        SET status = #{status}, 
+            handler_id = #{handlerId}, 
+            handle_time = NOW(),
+            handle_remark = #{handleRemark}
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateExpiredToResolved">
+        UPDATE uav_auto_warning 
+        SET status = 'RESOLVED'
+        WHERE UPPER(status) = 'ACTIVE' AND create_time &lt; #{beforeTime}
+    </update>
+
+    <select id="countActive" resultType="long">
+        SELECT COUNT(1) FROM uav_auto_warning WHERE UPPER(status) = 'ACTIVE'
+    </select>
+
+    <select id="countByType" resultType="long">
+        SELECT COUNT(1) FROM uav_auto_warning WHERE warning_type = #{warningType} AND UPPER(status) = 'ACTIVE'
+    </select>
+
+    <select id="countActiveByLevel" resultType="long">
+        SELECT COUNT(1) FROM uav_auto_warning WHERE warning_level = #{warningLevel} AND UPPER(status) = 'ACTIVE'
+    </select>
+
+    <select id="countByStatus" resultType="long">
+        SELECT COUNT(1) FROM uav_auto_warning WHERE UPPER(status) = UPPER(#{status})
+    </select>
+
+    <select id="selectPage" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM uav_auto_warning
+        <where>
+            <if test="warningType != null and warningType != ''">
+                AND warning_type = #{warningType}
+            </if>
+            <if test="warningLevel != null and warningLevel != ''">
+                AND warning_level = #{warningLevel}
+            </if>
+            <if test="status != null and status != ''">
+                AND UPPER(status) = UPPER(#{status})
+            </if>
+        </where>
+        ORDER BY create_time DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="countByCondition" resultType="long">
+        SELECT COUNT(1) FROM uav_auto_warning
+        <where>
+            <if test="warningType != null and warningType != ''">
+                AND warning_type = #{warningType}
+            </if>
+            <if test="warningLevel != null and warningLevel != ''">
+                AND warning_level = #{warningLevel}
+            </if>
+            <if test="status != null and status != ''">
+                AND UPPER(status) = UPPER(#{status})
+            </if>
+        </where>
+    </select>
+
+</mapper>

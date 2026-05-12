@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.csu.cityuavdtcs.mapper.WeatherDataMapper">
+    <resultMap id="BaseResultMap" type="com.csu.cityuavdtcs.entity.WeatherData">
+        <id column="id" property="id"/>
+        <result column="station_name" property="stationName"/>
+        <result column="latitude" property="latitude"/>
+        <result column="longitude" property="longitude"/>
+        <result column="temperature" property="temperature"/>
+        <result column="humidity" property="humidity"/>
+        <result column="wind_speed" property="windSpeed"/>
+        <result column="wind_direction" property="windDirection"/>
+        <result column="precipitation" property="precipitation"/>
+        <result column="visibility" property="visibility"/>
+        <result column="pressure" property="pressure"/>
+        <result column="weather_condition" property="weatherCondition"/>
+        <result column="uv_index" property="uvIndex"/>
+        <result column="aqi" property="aqi"/>
+        <result column="record_time" property="recordTime"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, station_name, latitude, longitude, temperature, humidity, wind_speed, wind_direction,
+        precipitation, visibility, pressure, weather_condition, uv_index, aqi, record_time, create_time
+    </sql>
+
+    <insert id="insert" parameterType="com.csu.cityuavdtcs.entity.WeatherData" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO weather_data (station_name, latitude, longitude, temperature, humidity, wind_speed, wind_direction,
+            precipitation, visibility, pressure, weather_condition, uv_index, aqi, record_time)
+        VALUES (#{stationName}, #{latitude}, #{longitude}, #{temperature}, #{humidity}, #{windSpeed}, #{windDirection},
+            #{precipitation}, #{visibility}, #{pressure}, #{weatherCondition}, #{uvIndex}, #{aqi}, #{recordTime})
+    </insert>
+
+    <update id="updateById" parameterType="com.csu.cityuavdtcs.entity.WeatherData">
+        UPDATE weather_data
+        <set>
+            <if test="stationName != null">station_name = #{stationName},</if>
+            <if test="latitude != null">latitude = #{latitude},</if>
+            <if test="longitude != null">longitude = #{longitude},</if>
+            <if test="temperature != null">temperature = #{temperature},</if>
+            <if test="humidity != null">humidity = #{humidity},</if>
+            <if test="windSpeed != null">wind_speed = #{windSpeed},</if>
+            <if test="windDirection != null">wind_direction = #{windDirection},</if>
+            <if test="precipitation != null">precipitation = #{precipitation},</if>
+            <if test="visibility != null">visibility = #{visibility},</if>
+            <if test="pressure != null">pressure = #{pressure},</if>
+            <if test="weatherCondition != null">weather_condition = #{weatherCondition},</if>
+            <if test="uvIndex != null">uv_index = #{uvIndex},</if>
+            <if test="aqi != null">aqi = #{aqi},</if>
+            <if test="recordTime != null">record_time = #{recordTime},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <select id="selectById" parameterType="long" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM weather_data WHERE id = #{id}
+    </select>
+
+    <select id="selectLatestByStation" parameterType="string" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM weather_data
+        WHERE station_name = #{stationName}
+        ORDER BY record_time DESC LIMIT 1
+    </select>
+
+    <select id="selectLatestAll" resultMap="BaseResultMap">
+        SELECT w.* FROM weather_data w
+        INNER JOIN (
+            SELECT station_name, MAX(record_time) AS max_time
+            FROM weather_data GROUP BY station_name
+        ) latest ON w.station_name = latest.station_name AND w.record_time = latest.max_time
+    </select>
+
+    <select id="selectTrendByStation" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM weather_data
+        WHERE station_name = #{stationName}
+        <choose>
+            <when test="period == 'day'">
+                AND record_time >= DATE_SUB(NOW(), INTERVAL 24 HOUR)
+            </when>
+            <when test="period == 'week'">
+                AND record_time >= DATE_SUB(NOW(), INTERVAL 7 DAY)
+            </when>
+            <otherwise>
+                AND record_time >= DATE_SUB(NOW(), INTERVAL 24 HOUR)
+            </otherwise>
+        </choose>
+        ORDER BY record_time ASC
+    </select>
+
+    <select id="selectRecent" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM weather_data
+        ORDER BY record_time DESC
+        LIMIT #{limit}
+    </select>
+</mapper>

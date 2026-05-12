@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.csu.cityuavdtcs.mapper.AdminAutoJudgeConfigMapper">
+    <resultMap id="BaseResultMap" type="com.csu.cityuavdtcs.entity.AdminAutoJudgeConfig">
+        <id column="id" property="id"/>
+        <result column="config_type" property="configType"/>
+        <result column="config_json" property="configJson"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <select id="selectByConfigType" resultMap="BaseResultMap">
+        SELECT id, config_type, config_json, update_by, update_time
+        FROM admin_auto_judge_config
+        WHERE config_type = #{configType}
+    </select>
+
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT id, config_type, config_json, update_by, update_time
+        FROM admin_auto_judge_config
+    </select>
+
+    <insert id="insert" parameterType="com.csu.cityuavdtcs.entity.AdminAutoJudgeConfig" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO admin_auto_judge_config (config_type, config_json, update_by, update_time)
+        VALUES (#{configType}, #{configJson}, #{updateBy}, #{updateTime})
+    </insert>
+
+    <update id="updateByConfigType" parameterType="com.csu.cityuavdtcs.entity.AdminAutoJudgeConfig">
+        UPDATE admin_auto_judge_config
+        SET config_json = #{configJson}, update_by = #{updateBy}, update_time = #{updateTime}
+        WHERE config_type = #{configType}
+    </update>
+</mapper>

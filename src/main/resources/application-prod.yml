@@ -1,0 +1,14 @@
+# ================================
+# 生产环境配置
+# 使用方式: java -jar xxx.jar --spring.profiles.active=prod
+# ================================
+
+spring:
+  datasource:
+    username: aircraft_cdts_admin
+    password: ************************
+
+logging:
+  level:
+    com.csu.cityuavdtcs: info
+    org.springframework.web: warn

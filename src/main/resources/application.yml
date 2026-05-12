@@ -1,0 +1,80 @@
+server:
+  port: 8000
+
+# 环境配置
+spring:
+  profiles:
+    active: dev
+  application:
+    name: cityuav-dtcs
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/cityuav_dtcs?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true&rewriteBatchedStatements=true
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+  # AI配置 - 使用智谱AI
+  ai:
+    retry:
+      max-attempts: 1
+    zhipuai:
+      api-key: ************************
+      chat:
+        options:
+          model: glm-4.5-air
+          temperature: 0.7
+          max-tokens: 4096
+      embedding:
+        options:
+          model: embedding-3
+          dimensions: 1024
+
+# 文件上传配置（生产环境会覆盖）
+upload:
+  # 文件存储路径
+  path: uploads
+  # 生产环境访问URL基础路径（部署到云服务器时配置为完整域名）
+  # 示例: https://your-domain.com 或 http://your-server-ip:8000
+  access-url-base:
+
+# 高德地图API配置
+amap:
+  key: ************************  # Web服务类型Key
+  # 说明：后端使用restapi.amap.com，需要Web服务类型的API Key
+
+# DEM 高程数据配置
+dem:
+  # DEM 文件路径（SRTM 格式）
+  file-path: ************************
+  # DEM 数据尺寸（点数）
+  width: 1201
+  height: 1201
+  # 起始坐标（左下角）
+  start-lon: 113.75  # 深圳区域起始经度
+  start-lat: 22.42   # 深圳区域起始纬度
+  # 坐标跨度（度）
+  lon-span: 0.5      # 经度跨度
+  lat-span: 0.5      # 纬度跨度
+  # 缓存配置
+  cache-size: 10000   # 高程缓存大小
+
+# GeoJSON 建筑数据配置
+app:
+  geojson:
+    # 建筑数据文件路径（相对于项目根目录或绝对路径）
+    building-path: ************************
+
+mybatis:
+  mapper-locations: classpath:mapper/*.xml
+  type-aliases-package: com.csu.cityuavdtcs.entity
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+logging:
+  level:
+    com.csu.cityuavdtcs: debug
+    org.springframework.web: debug

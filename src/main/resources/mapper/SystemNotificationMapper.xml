@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.csu.cityuavdtcs.mapper.SystemNotificationMapper">
+    <resultMap id="BaseResultMap" type="com.csu.cityuavdtcs.entity.SystemNotification">
+        <id column="id" property="id"/>
+        <result column="title" property="title"/>
+        <result column="notification_type" property="notificationType"/>
+        <result column="content" property="content"/>
+        <result column="attachments" property="attachments"/>
+        <result column="target_type" property="targetType"/>
+        <result column="target_user_id" property="targetUserId"/>
+        <result column="target_aircraft_id" property="targetAircraftId"/>
+        <result column="priority" property="priority"/>
+
+        <result column="start_time" property="startTime"/>
+        <result column="end_time" property="endTime"/>
+        <result column="is_popup" property="isPopup"/>
+        <result column="published_by" property="publishedBy"/>
+        <result column="published_time" property="publishedTime"/>
+        <result column="read_count" property="readCount"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, title, notification_type, content, attachments, target_type, target_user_id, target_aircraft_id, priority, start_time, end_time,
+        is_popup, published_by, published_time, read_count, status, create_time, update_time
+    </sql>
+
+    <insert id="insert" parameterType="com.csu.cityuavdtcs.entity.SystemNotification" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO system_notification (title, notification_type, content, attachments, target_type, target_user_id, target_aircraft_id, priority,
+                                      start_time, end_time, is_popup, published_by, published_time, read_count, status,
+                                      create_time, update_time)
+        VALUES (#{title}, #{notificationType}, #{content}, #{attachments}, #{targetType}, #{targetUserId}, #{targetAircraftId}, #{priority},
+                #{startTime}, #{endTime}, #{isPopup}, #{publishedBy}, #{publishedTime}, #{readCount}, #{status},
+                #{createTime}, #{updateTime})
+    </insert>
+
+    <update id="updateById" parameterType="com.csu.cityuavdtcs.entity.SystemNotification">
+        UPDATE system_notification
+        <set>
+            <if test="title != null">title = #{title},</if>
+            <if test="notificationType != null">notification_type = #{notificationType},</if>
+            <if test="content != null">content = #{content},</if>
+            <if test="attachments != null">attachments = #{attachments},</if>
+            <if test="targetType != null">target_type = #{targetType},</if>
+            <if test="targetAircraftId != null">target_aircraft_id = #{targetAircraftId},</if>
+            <if test="priority != null">priority = #{priority},</if>
+            <if test="startTime != null">start_time = #{startTime},</if>
+            <if test="endTime != null">end_time = #{endTime},</if>
+            <if test="isPopup != null">is_popup = #{isPopup},</if>
+            <if test="readCount != null">read_count = #{readCount},</if>
+            <if test="status != null">status = #{status},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById" parameterType="long">
+        DELETE FROM system_notification WHERE id = #{id}
+    </delete>
+
+    <select id="selectById" parameterType="long" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM system_notification WHERE id = #{id}
+    </select>
+
+    <select id="selectList" parameterType="com.csu.cityuavdtcs.entity.SystemNotification" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM system_notification
+        <where>
+            <if test="notificationType != null and notificationType != ''">AND notification_type = #{notificationType}</if>
+            <if test="targetType != null and targetType != ''">AND target_type = #{targetType}</if>
+            <if test="status != null">AND status = #{status}</if>
+        </where>
+        ORDER BY priority DESC, published_time DESC
+    </select>
+
+    <select id="selectActiveForUser" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM system_notification sn
+        WHERE sn.status = 1
+        AND (sn.start_time IS NULL OR sn.start_time &lt;= NOW())
+        AND (sn.end_time IS NULL OR sn.end_time &gt;= NOW())
+        AND (
+            sn.target_type = 'ALL'
+            OR (
+                sn.target_type = 'PERSONAL'
+                AND (
+                    (sn.target_user_id IS NOT NULL AND sn.target_user_id = #{userId})
+                    OR (sn.target_user_id IS NULL AND EXISTS (SELECT 1 FROM sys_user u WHERE u.id = #{userId} AND u.user_type = 1))
+                )
+            )
+            OR sn.target_type = 'ENTERPRISE' AND EXISTS (SELECT 1 FROM sys_user u WHERE u.id = #{userId} AND u.user_type = 2)
+        )
+        ORDER BY sn.priority DESC, sn.published_time DESC
+    </select>
+
+    <update id="updateReadCount">
+        UPDATE system_notification SET read_count = #{count} WHERE id = #{id}
+    </update>
+
+    <update id="incrementReadCount">
+        UPDATE system_notification SET read_count = read_count + 1 WHERE id = #{id}
+    </update>
+
+    <!-- ==================== 监控页面专用查询 ==================== -->
+
+    <!-- 查询指定飞行器的通知 -->
+    <select id="selectByAircraftId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM system_notification
+        WHERE status = 1
+          AND target_type = 'AIRCRAFT'
+          AND target_aircraft_id = #{aircraftId}
+        ORDER BY priority DESC, published_time DESC
+    </select>
+</mapper>

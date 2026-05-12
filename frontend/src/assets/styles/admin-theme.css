@@ -1,0 +1,95 @@
+:root {
+  /* 政务/企业级浅色主题 - 蓝白灰主调 */
+  --admin-bg-body: #f0f2f5;
+  --admin-bg-sidebar: #001529; /* 深蓝侧边栏，经典后台风格 */
+  --admin-bg-header: #ffffff;
+  --admin-bg-card: #ffffff;
+  
+  --admin-primary: #1890ff; /* 阿里云蓝 / 政务蓝 */
+  --admin-primary-hover: #40a9ff;
+  --admin-success: #52c41a;
+  --admin-warning: #faad14;
+  --admin-danger: #f5222d;
+  
+  --admin-text-main: #262626; /* 主标题 */
+  --admin-text-regular: #595959; /* 正文 */
+  --admin-text-secondary: #8c8c8c; /* 次要/注释 */
+  --admin-text-sidebar: #rgba(255, 255, 255, 0.65);
+  --admin-text-sidebar-active: #ffffff;
+  
+  --admin-border: #d9d9d9;
+  --admin-border-light: #f0f0f0;
+  
+  --admin-shadow-card: 0 1px 2px -2px rgba(0, 0, 0, 0.16), 0 3px 6px 0 rgba(0, 0, 0, 0.12), 0 5px 12px 4px rgba(0, 0, 0, 0.09);
+  --admin-shadow-header: 0 1px 4px rgba(0,21,41,.08);
+}
+
+/* 基础重置 */
+body.admin-mode {
+  background-color: var(--admin-bg-body);
+  color: var(--admin-text-regular);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
+  overflow: auto; /* 恢复正常滚动 */
+}
+
+/* 覆盖 Element Plus 样式以匹配政务风格 */
+.admin-mode .el-card {
+  border: none;
+  border-radius: 4px; /* 较小的圆角，显得正式 */
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1) !important;
+  margin-bottom: 20px;
+}
+
+.admin-mode .el-card__header {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--admin-border-light);
+  font-weight: 500;
+  color: var(--admin-text-main);
+  background: #fafafa;
+}
+
+.admin-mode .el-button--primary {
+  background-color: var(--admin-primary);
+  border-color: var(--admin-primary);
+}
+
+.admin-mode .el-button--primary:hover {
+  background-color: var(--admin-primary-hover);
+  border-color: var(--admin-primary-hover);
+  box-shadow: 0 2px 0 rgba(0,0,0,0.045);
+}
+
+.admin-mode .el-table {
+  --el-table-header-bg-color: #fafafa;
+  --el-table-header-text-color: var(--admin-text-main);
+  --el-table-row-hover-bg-color: #e6f7ff;
+}
+
+.admin-mode .el-table th {
+  font-weight: 600;
+}
+
+.admin-mode .el-tag {
+  border-radius: 2px;
+}
+
+.admin-mode .page-title {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--admin-text-main);
+  margin-bottom: 24px;
+  line-height: 32px;
+}
+
+/* 辅助类 */
+.admin-mode .text-primary { color: var(--admin-primary); }
+.admin-mode .text-success { color: var(--admin-success); }
+.admin-mode .text-warning { color: var(--admin-warning); }
+.admin-mode .text-danger { color: var(--admin-danger); }
+.admin-mode .text-secondary { color: var(--admin-text-secondary); }
+
+/* 布局专用 */
+.admin-container {
+  padding: 24px;
+  min-height: calc(100vh - 64px);
+}
